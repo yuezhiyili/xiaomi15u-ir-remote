@@ -12,7 +12,7 @@
 ## 烧录方式（任选其一）
 
 ### 方式 A：PlatformIO（推荐）
-1. 在 VS Code 打开 `F:\AI\xiaomi15u-ir-remote\firmware`；
+1. 在 VS Code 打开仓库的 `firmware/` 目录；
 2. 用 USB-A 转 Type-C 数据线把 ESP32-C3 SuperMini 插到电脑；
 3. 点击底部 **Upload（上传）**，烧录完成后打开串口监视器（115200）；
 4. 用任意红外遥控器对着 VS1838B 按一下，看到蓝灯闪一下且串口输出 `{"type":"ir_raw",...}` 即成功。

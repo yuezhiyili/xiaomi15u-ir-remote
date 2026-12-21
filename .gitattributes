@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.svg text eol=lf
+*.kicad_sch text eol=lf
+*.png binary
+*.apk binary
+*.bin binary

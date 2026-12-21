@@ -1,6 +1,6 @@
 # PROJECT-STATE: 小米 15 Ultra 红外学习与发射系统
 
-- **项目路径**：`F:\AI\xiaomi15u-ir-remote`
+- **仓库路径**：`xiaomi15u-ir-remote/`（公开仓：https://github.com/yuezhiyili/xiaomi15u-ir-remote ）
 - **当前阶段**：硬件已下单，完成双轨接线图 + ESP32-C3 固件 + 小米 15 Ultra Android App（含 NEC 协议自动识别/反向编码 + Flipper `.ir` 码库导入，纯 Kotlin 核心单测 7/7 通过）
 - **主控与硬件定型（已下单 4 件套）**：
   1. 主控板：`DZQJ ESP32-C3 SuperMini`（已焊排针，Type-C 原生 USB-CDC，`VID=0x303A / PID=0x1001`）
