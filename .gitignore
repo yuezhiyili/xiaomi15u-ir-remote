@@ -1,0 +1,15 @@
+# PlatformIO / Firmware build cache
+firmware/.pio/
+
+# Android / Gradle build cache & local SDK path
+android-app/.gradle/
+android-app/.idea/
+android-app/local.properties
+android-app/build/
+android-app/app/build/
+
+# OS & temp files
+.DS_Store
+Thumbs.db
+*.tmp
+*.part

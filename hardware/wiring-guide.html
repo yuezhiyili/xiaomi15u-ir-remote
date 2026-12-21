@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小米 15 Ultra 红外学习头 — 接线指南</title>
+  <style>
+    body { font-family: "Microsoft YaHei", system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 24px; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(15,23,42,.05); }
+    img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; font-size: 14px; }
+    th { background: #f1f5f9; }
+    .warn { color: #b91c1c; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <img src="wiring-guide.svg" alt="ESP32-C3 SuperMini + VS1838B 接线图">
+    </div>
+    <div class="card">
+      <h3>3 根母对母杜邦线接线对照表</h3>
+      <table>
+        <thead>
+          <tr><th>杜邦线建议颜色</th><th>ESP32-C3 SuperMini 引脚</th><th>VS1838B / HX1838 模块丝印</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>红色</td><td><code>3V3</code></td><td><code>VCC</code> / <code>+</code></td><td class="warn">严禁接 5V，防止 IO 过压</td></tr>
+          <tr><td>黑色</td><td><code>GND</code></td><td><code>GND</code> / <code>-</code> / <code>G</code></td><td>公共地线</td></tr>
+          <tr><td>黄色 / 绿色</td><td><code>GPIO4</code></td><td><code>OUT</code> / <code>S</code> / <code>DAT</code></td><td>ESP32-C3 原生 RMT 硬件捕获引脚</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>
