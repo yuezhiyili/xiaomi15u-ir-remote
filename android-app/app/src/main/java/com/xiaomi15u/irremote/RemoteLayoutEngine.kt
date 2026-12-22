@@ -1,15 +1,13 @@
 package com.xiaomi15u.irremote
 
 /**
- * 将设备的按键列表智能划分为实体遥控器分区：
- * 1. 顶部电源键（圆形红键）+ 辅助键（静音/信号源等）
- * 2. 可折叠 3x4 数字拨号盘（1-9、指南/0/更多）
- * 3. 竖向双头大胶囊 Rocker（音量+/-、频道+/-、温度+/-、亮度+/-）
- * 4. 圆形十字方向盘 D-Pad（上/下/左/右 + 中心确认键）
- * 5. 四色彩色横排条（红/绿/黄/蓝）
- * 6. 媒体控制条（上一曲 / 播放 / 暂停 / 下一曲）
- * 7. 其余常规实体按键网格
- * 保证所有按键不丢、不重，完全兼容旧版数据与自定义/导入按键。
+ * 将设备的按键列表智能划分为符合实体遥控器人体工学的首屏高频分区：
+ * 1. 顶部一行：左「电源」大圆键 + 中「可折叠数字键盘入口」+ 右「静音/辅助」圆键
+ * 2. 中上高频区：左「音量±」胶囊 + 中「语音/麦克风」(若有) + 右「频道±」胶囊
+ * 3. 单手拇指黄金区（圆形十字方向盘 D-Pad + 四角环绕高频键）：
+ *    左上「主页」/ 右上「信号源」/ 中央「▲▼◀▶ + OK」/ 左下「返回」/ 右下「设置/菜单」
+ * 4. 下方扩展区：红绿黄蓝四色条、媒体控制胶囊、其余功能网格（末行自动对称）
+ * 保证所有按键不丢、不重，完全兼容旧版数据与音箱/空调/风扇/灯光/自定义按键。
  */
 data class RockerPair(
     val label: String,
@@ -22,7 +20,11 @@ data class DPadGroup(
     val down: SavedIrButton,
     val left: SavedIrButton,
     val right: SavedIrButton,
-    val ok: SavedIrButton?
+    val ok: SavedIrButton?,
+    val topLeft: SavedIrButton? = null,
+    val topRight: SavedIrButton? = null,
+    val bottomLeft: SavedIrButton? = null,
+    val bottomRight: SavedIrButton? = null
 )
 
 data class RemoteLayoutSpec(
@@ -30,6 +32,7 @@ data class RemoteLayoutSpec(
     val topRightButton: SavedIrButton?,
     val numpadButtons: List<SavedIrButton>,
     val rockers: List<RockerPair>,
+    val centerBetweenRockers: SavedIrButton?,
     val dpad: DPadGroup?,
     val colorRow: List<SavedIrButton>,
     val mediaRow: List<SavedIrButton>,
@@ -53,12 +56,12 @@ object RemoteLayoutEngine {
         val power = buttons.firstOrNull { isPowerName(it.name) }
         if (power != null) usedIds += power.id
 
-        val topRight = buttons.firstOrNull {
-            it.id !in usedIds && isTopRightAuxName(it.name)
-        }
+        // 右上优先放静音（若无静音再放定时/信号源，把信号源留给 D-Pad 右上角）
+        val topRight = buttons.firstOrNull { it.id !in usedIds && isMuteName(it.name) }
+            ?: buttons.firstOrNull { it.id !in usedIds && isTopRightFallbackName(it.name) }
         if (topRight != null) usedIds += topRight.id
 
-        // 3x4 数字区：至少匹配到 6 个数字键才归为独立数字键盘
+        // 3x4 数字区
         val digitMatches = numpadOrder.mapNotNull { key ->
             buttons.firstOrNull { b ->
                 b.id !in usedIds && (
@@ -90,7 +93,14 @@ object RemoteLayoutEngine {
             }
         }
 
-        // 圆形十字方向盘 D-Pad（必须凑齐 上/下/左/右 四键）
+        // 若正好有两个并排大胶囊（如音量+频道），中间顺手嵌一枚语音/麦克风键（1:1 复刻 LG 实体位置）
+        val centerBetweenRockers = if (rockers.size == 2) {
+            buttons.firstOrNull { it.id !in usedIds && isMicName(it.name) }?.also { usedIds += it.id }
+        } else {
+            null
+        }
+
+        // 圆形十字方向盘 D-Pad + 四角高频导航键（左上主页、右上信号源、左下返回、右下设置/菜单）
         val up = buttons.firstOrNull { it.id !in usedIds && isUpName(it.name) }
         val down = buttons.firstOrNull { it.id !in usedIds && it.id != up?.id && isDownName(it.name) }
         val left = buttons.firstOrNull { it.id !in usedIds && it.id != up?.id && it.id != down?.id && isLeftName(it.name) }
@@ -104,7 +114,30 @@ object RemoteLayoutEngine {
             usedIds += right.id
             val ok = buttons.firstOrNull { it.id !in usedIds && isOkName(it.name) }
             if (ok != null) usedIds += ok.id
-            DPadGroup(up = up, down = down, left = left, right = right, ok = ok)
+
+            val dpadTopLeft = buttons.firstOrNull { it.id !in usedIds && isHomeName(it.name) }
+            if (dpadTopLeft != null) usedIds += dpadTopLeft.id
+
+            val dpadTopRight = buttons.firstOrNull { it.id !in usedIds && isInputName(it.name) }
+            if (dpadTopRight != null) usedIds += dpadTopRight.id
+
+            val dpadBottomLeft = buttons.firstOrNull { it.id !in usedIds && isBackName(it.name) }
+            if (dpadBottomLeft != null) usedIds += dpadBottomLeft.id
+
+            val dpadBottomRight = buttons.firstOrNull { it.id !in usedIds && isSettingsOrMenuName(it.name) }
+            if (dpadBottomRight != null) usedIds += dpadBottomRight.id
+
+            DPadGroup(
+                up = up,
+                down = down,
+                left = left,
+                right = right,
+                ok = ok,
+                topLeft = dpadTopLeft,
+                topRight = dpadTopRight,
+                bottomLeft = dpadBottomLeft,
+                bottomRight = dpadBottomRight
+            )
         } else {
             null
         }
@@ -145,6 +178,7 @@ object RemoteLayoutEngine {
             topRightButton = topRight,
             numpadButtons = numpadButtons,
             rockers = rockers,
+            centerBetweenRockers = centerBetweenRockers,
             dpad = dpad,
             colorRow = colorRow,
             mediaRow = mediaRow,
@@ -155,9 +189,26 @@ object RemoteLayoutEngine {
     fun isPowerName(name: String): Boolean =
         name.contains("电源") || name.contains("开关") || name.equals("Power", ignoreCase = true)
 
-    fun isTopRightAuxName(name: String): Boolean =
-        name.contains("静音") || name.equals("Mute", ignoreCase = true) ||
-            name.contains("信号源") || name.contains("输入") || name.contains("定时")
+    private fun isMuteName(name: String): Boolean =
+        name.contains("静音") || name.equals("Mute", ignoreCase = true)
+
+    private fun isTopRightFallbackName(name: String): Boolean =
+        name.contains("定时") || name.contains("睡眠")
+
+    private fun isMicName(name: String): Boolean =
+        name.contains("麦克风") || name.contains("语音") || name.equals("mic", ignoreCase = true)
+
+    private fun isHomeName(name: String): Boolean =
+        name.contains("主页") || name.equals("Home", ignoreCase = true)
+
+    private fun isInputName(name: String): Boolean =
+        name.contains("信号源") || name.contains("输入") || name.equals("Input", ignoreCase = true)
+
+    private fun isBackName(name: String): Boolean =
+        name.contains("返回") || name.equals("Back", ignoreCase = true)
+
+    private fun isSettingsOrMenuName(name: String): Boolean =
+        name.contains("设置") || name.contains("菜单") || name.equals("Settings", ignoreCase = true) || name.equals("Menu", ignoreCase = true)
 
     private fun isUpName(name: String): Boolean =
         name == "上" || name == "方向上" || name.equals("Up", ignoreCase = true)
@@ -190,29 +241,4 @@ object RemoteLayoutEngine {
 
     private fun isNextName(name: String): Boolean =
         name.contains("下一曲") || name.contains("下一首") || name.equals("Next", ignoreCase = true)
-
-    fun iconForButton(name: String): String = when {
-        isPowerName(name) -> "⏻"
-        name.contains("静音") || name.equals("Mute", ignoreCase = true) -> "🔇"
-        name.contains("音量+") || name.contains("音量加") -> "🔊"
-        name.contains("音量-") || name.contains("音量减") -> "🔉"
-        name.contains("上一") -> "⏮"
-        name.contains("下一") -> "⏭"
-        name.contains("播放") || name.contains("暂停") -> "⏯"
-        name.contains("主页") || name.equals("Home", ignoreCase = true) -> "⌂"
-        name.contains("返回") || name.equals("Back", ignoreCase = true) -> "↩"
-        name.contains("确认") || name.equals("OK", ignoreCase = true) -> "✓"
-        name.contains("菜单") || name.contains("设置") || name.equals("Menu", ignoreCase = true) -> "☰"
-        name.contains("制冷") -> "❄"
-        name.contains("制热") -> "☀"
-        name.contains("风速") || name.contains("扫风") || name.contains("摇头") -> "〰"
-        name.contains("定时") -> "⏱"
-        name.contains("睡眠") || name.contains("夜灯") -> "☾"
-        name.contains("冷光") || name.contains("暖光") || name.contains("亮度") -> "☀"
-        name.contains("蓝牙") -> "ᛒ"
-        name.contains("光纤") || name.contains("同轴") || name.contains("信号源") -> "⇄"
-        name.contains("对焦") -> "◎"
-        name.contains("模式") -> "◈"
-        else -> "●"
-    }
 }

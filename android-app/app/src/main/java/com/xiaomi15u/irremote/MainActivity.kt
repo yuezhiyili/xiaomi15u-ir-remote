@@ -901,225 +901,246 @@ private fun DeviceRemoteScreen(
                     }
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(8.dp))
 
-            // ================= 实体拟物遥控器机身 =================
-            val bodyBorderColor = if (isRecordMode) Color(0xFFF59E0B) else Color(0xFF334155)
-            Box(
-                modifier = Modifier
-                    .widthIn(max = 350.dp)
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(38.dp))
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color(0xFF1F2937), Color(0xFF111827))
+                // ================= 实体拟物遥控器机身（首屏黄金单手布局） =================
+                val bodyBorderColor = if (isRecordMode) Color(0xFFF59E0B) else Color(0xFF334155)
+                Box(
+                    modifier = Modifier
+                        .widthIn(max = 356.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(34.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xFF1F2937), Color(0xFF111827))
+                            )
                         )
-                    )
-                    .border(
-                        width = if (isRecordMode) 2.5.dp else 1.5.dp,
-                        color = bodyBorderColor,
-                        shape = RoundedCornerShape(38.dp)
-                    )
-                    .padding(horizontal = 20.dp, vertical = 18.dp)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+                        .border(
+                            width = if (isRecordMode) 2.5.dp else 1.5.dp,
+                            color = bodyBorderColor,
+                            shape = RoundedCornerShape(34.dp)
+                        )
+                        .padding(horizontal = 16.dp, vertical = 14.dp)
                 ) {
-                    // 机身顶部 IR 发射指示灯 + 设备微标
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxWidth()
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    when {
-                                        txLedLit -> Color(0xFFEF4444)
-                                        isRecordMode && usbConnected -> Color(0xFF22C55E)
-                                        isRecordMode -> Color(0xFFF59E0B)
-                                        else -> Color(0xFF334155)
-                                    }
-                                )
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (isRecordMode) "LEARNING MODE" else "IR REMOTE",
-                            fontSize = 10.sp,
-                            letterSpacing = 2.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (isRecordMode) Color(0xFFFBBF24) else Color(0xFF64748B)
-                        )
-                    }
-
-                    // 1. 顶部电源区（红色大圆电源键 + 右侧辅助圆键）
-                    if (layoutSpec.powerButton != null || layoutSpec.topRightButton != null) {
+                        // 机身顶部 IR 发射指示灯 + 设备微标
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            if (layoutSpec.powerButton != null) {
-                                RemoteCircleButton(
-                                    btn = layoutSpec.powerButton,
-                                    isPower = true,
-                                    isRecordMode = isRecordMode,
-                                    isArmed = armedButtonId == layoutSpec.powerButton.id,
-                                    onClick = {
-                                        if (isRecordMode) selectForRecording(layoutSpec.powerButton)
-                                        else fireButton(layoutSpec.powerButton)
-                                    },
-                                    onEdit = { editingButton = layoutSpec.powerButton }
-                                )
-                            } else {
-                                Spacer(Modifier.size(66.dp))
-                            }
-
-                            if (layoutSpec.topRightButton != null) {
-                                RemoteCircleButton(
-                                    btn = layoutSpec.topRightButton,
-                                    isPower = false,
-                                    isRecordMode = isRecordMode,
-                                    isArmed = armedButtonId == layoutSpec.topRightButton.id,
-                                    onClick = {
-                                        if (isRecordMode) selectForRecording(layoutSpec.topRightButton)
-                                        else fireButton(layoutSpec.topRightButton)
-                                    },
-                                    onEdit = { editingButton = layoutSpec.topRightButton }
-                                )
-                            } else {
-                                Spacer(Modifier.size(66.dp))
-                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(9.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        when {
+                                            txLedLit -> Color(0xFFEF4444)
+                                            isRecordMode && usbConnected -> Color(0xFF22C55E)
+                                            isRecordMode -> Color(0xFFF59E0B)
+                                            else -> Color(0xFF334155)
+                                        }
+                                    )
+                            )
+                            Spacer(Modifier.width(7.dp))
+                            Text(
+                                text = if (isRecordMode) "LEARNING MODE" else "IR REMOTE",
+                                fontSize = 10.sp,
+                                letterSpacing = 2.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (isRecordMode) Color(0xFFFBBF24) else Color(0xFF64748B)
+                            )
                         }
-                    }
 
-                    // 2. 可折叠 3x4 数字键盘区（1-9 / 指南 / 0 / 更多）
-                    if (layoutSpec.numpadButtons.isNotEmpty()) {
+                        // 1. 顶部一行：左「电源」 + 中「可折叠数字键盘入口」 + 右「静音」
                         val armedInNumpad = layoutSpec.numpadButtons.any { it.id == armedButtonId }
-                        val expanded = showNumpad || armedInNumpad
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Surface(
-                                color = Color(0xFF1E293B),
-                                shape = RoundedCornerShape(20.dp),
-                                border = BorderStroke(1.dp, Color(0xFF334155)),
+                        val numpadExpanded = showNumpad || armedInNumpad
+                        if (layoutSpec.powerButton != null || layoutSpec.topRightButton != null || layoutSpec.numpadButtons.isNotEmpty()) {
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { showNumpad = !showNumpad }
+                                    .padding(horizontal = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "🔢 数字键盘（${layoutSpec.numpadButtons.size} 键）",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFFCBD5E1)
+                                if (layoutSpec.powerButton != null) {
+                                    RemoteCircleButton(
+                                        btn = layoutSpec.powerButton,
+                                        isPower = true,
+                                        isRecordMode = isRecordMode,
+                                        isArmed = armedButtonId == layoutSpec.powerButton.id,
+                                        circleSize = 58.dp,
+                                        onClick = {
+                                            if (isRecordMode) selectForRecording(layoutSpec.powerButton)
+                                            else fireButton(layoutSpec.powerButton)
+                                        },
+                                        onEdit = { editingButton = layoutSpec.powerButton }
                                     )
-                                    Text(
-                                        text = if (expanded) "收起 ▴" else "展开 ▾",
-                                        fontSize = 11.sp,
-                                        color = Color(0xFF94A3B8)
+                                } else {
+                                    Spacer(Modifier.size(58.dp))
+                                }
+
+                                if (layoutSpec.numpadButtons.isNotEmpty()) {
+                                    Surface(
+                                        color = if (numpadExpanded) Color(0xFF1D4ED8) else Color(0xFF1E293B),
+                                        shape = RoundedCornerShape(18.dp),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (numpadExpanded) Color(0xFF60A5FA) else Color(0xFF475569)
+                                        ),
+                                        modifier = Modifier.clickable { showNumpad = !showNumpad }
+                                    ) {
+                                        Text(
+                                            text = if (numpadExpanded) "123 ▴" else "123 ▾",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color(0xFFF8FAFC),
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                        )
+                                    }
+                                }
+
+                                if (layoutSpec.topRightButton != null) {
+                                    RemoteCircleButton(
+                                        btn = layoutSpec.topRightButton,
+                                        isPower = false,
+                                        isRecordMode = isRecordMode,
+                                        isArmed = armedButtonId == layoutSpec.topRightButton.id,
+                                        circleSize = 58.dp,
+                                        onClick = {
+                                            if (isRecordMode) selectForRecording(layoutSpec.topRightButton)
+                                            else fireButton(layoutSpec.topRightButton)
+                                        },
+                                        onEdit = { editingButton = layoutSpec.topRightButton }
                                     )
+                                } else {
+                                    Spacer(Modifier.size(58.dp))
                                 }
                             }
-                            if (expanded) {
-                                Spacer(Modifier.height(10.dp))
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    layoutSpec.numpadButtons.chunked(3).forEach { rowBtns ->
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            rowBtns.forEach { btn ->
-                                                RemoteNumpadKey(
-                                                    btn = btn,
-                                                    isRecordMode = isRecordMode,
-                                                    isArmed = armedButtonId == btn.id,
-                                                    modifier = Modifier.weight(1f),
-                                                    onClick = {
-                                                        if (isRecordMode) selectForRecording(btn) else fireButton(btn)
-                                                    },
-                                                    onEdit = { editingButton = btn }
-                                                )
-                                            }
-                                            repeat(3 - rowBtns.size) { Spacer(Modifier.weight(1f)) }
+                        }
+
+                        // 展开时的 3x4 数字键盘
+                        if (layoutSpec.numpadButtons.isNotEmpty() && numpadExpanded) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(7.dp)
+                            ) {
+                                layoutSpec.numpadButtons.chunked(3).forEach { rowBtns ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        rowBtns.forEach { btn ->
+                                            RemoteNumpadKey(
+                                                btn = btn,
+                                                isRecordMode = isRecordMode,
+                                                isArmed = armedButtonId == btn.id,
+                                                modifier = Modifier.weight(1f),
+                                                onClick = {
+                                                    if (isRecordMode) selectForRecording(btn) else fireButton(btn)
+                                                },
+                                                onEdit = { editingButton = btn }
+                                            )
                                         }
+                                        repeat(3 - rowBtns.size) { Spacer(Modifier.weight(1f)) }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // 3. 竖向双头大胶囊 Rocker 区（音量 / 频道 / 温度 / 亮度）
-                    if (layoutSpec.rockers.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            layoutSpec.rockers.forEach { rocker ->
-                                RemoteRockerCapsule(
-                                    rocker = rocker,
-                                    isRecordMode = isRecordMode,
-                                    armedButtonId = armedButtonId,
-                                    onClickButton = { b ->
-                                        if (isRecordMode) selectForRecording(b) else fireButton(b)
-                                    },
-                                    onEditButton = { b -> editingButton = b }
-                                )
+                        // 2. 中上黄金区：音量±大胶囊 + 中间语音/麦克风（若有） + 频道±大胶囊
+                        if (layoutSpec.rockers.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (layoutSpec.rockers.size == 2 && layoutSpec.centerBetweenRockers != null) {
+                                    val midBtn = layoutSpec.centerBetweenRockers
+                                    RemoteRockerCapsule(
+                                        rocker = layoutSpec.rockers[0],
+                                        isRecordMode = isRecordMode,
+                                        armedButtonId = armedButtonId,
+                                        onClickButton = { b ->
+                                            if (isRecordMode) selectForRecording(b) else fireButton(b)
+                                        },
+                                        onEditButton = { b -> editingButton = b }
+                                    )
+                                    RemoteCircleButton(
+                                        btn = midBtn,
+                                        isPower = false,
+                                        isRecordMode = isRecordMode,
+                                        isArmed = armedButtonId == midBtn.id,
+                                        circleSize = 52.dp,
+                                        onClick = {
+                                            if (isRecordMode) selectForRecording(midBtn) else fireButton(midBtn)
+                                        },
+                                        onEdit = { editingButton = midBtn }
+                                    )
+                                    RemoteRockerCapsule(
+                                        rocker = layoutSpec.rockers[1],
+                                        isRecordMode = isRecordMode,
+                                        armedButtonId = armedButtonId,
+                                        onClickButton = { b ->
+                                            if (isRecordMode) selectForRecording(b) else fireButton(b)
+                                        },
+                                        onEditButton = { b -> editingButton = b }
+                                    )
+                                } else {
+                                    layoutSpec.rockers.forEach { rocker ->
+                                        RemoteRockerCapsule(
+                                            rocker = rocker,
+                                            isRecordMode = isRecordMode,
+                                            armedButtonId = armedButtonId,
+                                            onClickButton = { b ->
+                                                if (isRecordMode) selectForRecording(b) else fireButton(b)
+                                            },
+                                            onEditButton = { b -> editingButton = b }
+                                        )
+                                    }
+                                }
                             }
                         }
-                    }
 
-                    // 4. 圆形十字方向盘 D-Pad（上/下/左/右 + 中心确认键）
-                    layoutSpec.dpad?.let { dpad ->
-                        RemoteDPadWheel(
-                            dpad = dpad,
-                            isRecordMode = isRecordMode,
-                            armedButtonId = armedButtonId,
-                            onClickButton = { b ->
-                                if (isRecordMode) selectForRecording(b) else fireButton(b)
-                            },
-                            onEditButton = { b -> editingButton = b }
-                        )
-                    }
+                        // 3. 单手拇指黄金区：圆形十字方向盘 D-Pad + 四角高频键（左上主页/右上信号源/左下返回/右下设置）
+                        layoutSpec.dpad?.let { dpad ->
+                            RemoteDPadCluster(
+                                dpad = dpad,
+                                isRecordMode = isRecordMode,
+                                armedButtonId = armedButtonId,
+                                onClickButton = { b ->
+                                    if (isRecordMode) selectForRecording(b) else fireButton(b)
+                                },
+                                onEditButton = { b -> editingButton = b }
+                            )
+                        }
 
-                    // 5. 红/绿/黄/蓝四色彩色横排条
-                    if (layoutSpec.colorRow.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            layoutSpec.colorRow.forEach { btn ->
-                                RemoteColorBarKey(
-                                    btn = btn,
-                                    isRecordMode = isRecordMode,
-                                    isArmed = armedButtonId == btn.id,
-                                    modifier = Modifier.weight(1f),
-                                    onClick = {
-                                        if (isRecordMode) selectForRecording(btn) else fireButton(btn)
-                                    },
-                                    onEdit = { editingButton = btn }
-                                )
+                        // 4. 红/绿/黄/蓝四色彩色横排条
+                        if (layoutSpec.colorRow.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                layoutSpec.colorRow.forEach { btn ->
+                                    RemoteColorBarKey(
+                                        btn = btn,
+                                        isRecordMode = isRecordMode,
+                                        isArmed = armedButtonId == btn.id,
+                                        modifier = Modifier.weight(1f),
+                                        onClick = {
+                                            if (isRecordMode) selectForRecording(btn) else fireButton(btn)
+                                        },
+                                        onEdit = { editingButton = btn }
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    // 6. 媒体控制三联胶囊（上一曲 / 播放 / 暂停 / 下一曲）
+                        // 5. 媒体控制胶囊（上一曲 / 播放 / 暂停 / 下一曲）
                     if (layoutSpec.mediaRow.isNotEmpty()) {
                         Surface(
                             color = Color(0xFF1E293B),
@@ -1451,6 +1472,7 @@ private fun RemoteCircleButton(
     isPower: Boolean,
     isRecordMode: Boolean,
     isArmed: Boolean,
+    circleSize: androidx.compose.ui.unit.Dp = 62.dp,
     onClick: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -1482,7 +1504,7 @@ private fun RemoteCircleButton(
                 border = border,
                 shadowElevation = if (btn.isRecorded && !isArmed) 6.dp else 0.dp,
                 modifier = Modifier
-                    .size(66.dp)
+                    .size(circleSize)
                     .combinedClickable(
                         onClick = onClick,
                         onLongClick = { if (isRecordMode) onEdit() }
@@ -1492,7 +1514,7 @@ private fun RemoteCircleButton(
                     RemoteKeyVectorIcon(
                         name = btn.name,
                         tint = contentColor,
-                        size = if (isPower) 28.dp else 24.dp
+                        size = if (isPower) (circleSize * 0.44f) else (circleSize * 0.42f)
                     )
                 }
             }
@@ -1500,10 +1522,10 @@ private fun RemoteCircleButton(
                 SmallEditBadge(onClick = onEdit)
             }
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(3.dp))
         Text(
             text = if (isArmed) "等待按遥控器" else btn.name,
-            fontSize = 11.sp,
+            fontSize = 10.sp,
             color = if (isArmed) Color(0xFFFDE047) else Color(0xFFCBD5E1),
             fontWeight = if (isArmed) FontWeight.Bold else FontWeight.Normal,
             maxLines = 1
@@ -1525,8 +1547,8 @@ private fun RemoteRockerCapsule(
         border = BorderStroke(1.5.dp, Color(0xFF475569)),
         shadowElevation = 6.dp,
         modifier = Modifier
-            .width(86.dp)
-            .height(156.dp)
+            .width(82.dp)
+            .height(132.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -1836,87 +1858,150 @@ private fun RemoteNumpadKey(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RemoteDPadWheel(
+private fun RemoteDPadCluster(
     dpad: DPadGroup,
     isRecordMode: Boolean,
     armedButtonId: String?,
     onClickButton: (SavedIrButton) -> Unit,
     onEditButton: (SavedIrButton) -> Unit
 ) {
+    val hasCorners = dpad.topLeft != null || dpad.topRight != null || dpad.bottomLeft != null || dpad.bottomRight != null
     Box(
         modifier = Modifier
-            .size(196.dp)
-            .clip(CircleShape)
-            .background(Color(0xFF1E293B))
-            .border(2.dp, Color(0xFF475569), CircleShape),
+            .fillMaxWidth()
+            .height(if (hasCorners) 212.dp else 184.dp),
         contentAlignment = Alignment.Center
     ) {
-        @Composable
-        fun DirHit(btn: SavedIrButton, symbol: String, alignment: Alignment, padModifier: Modifier) {
-            val armed = armedButtonId == btn.id
-            Surface(
-                color = if (armed) Color(0xFFFACC15) else Color.Transparent,
-                shape = CircleShape,
-                modifier = padModifier
-                    .align(alignment)
-                    .size(54.dp)
-                    .combinedClickable(
-                        onClick = { onClickButton(btn) },
-                        onLongClick = { if (isRecordMode) onEditButton(btn) }
-                    )
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = if (armed) "录" else symbol,
-                        fontSize = if (armed) 12.sp else 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = when {
-                            armed -> Color(0xFF422006)
-                            btn.isRecorded -> Color(0xFFF8FAFC)
-                            else -> Color(0xFF64748B)
-                        }
-                    )
-                }
+        // 四角环绕高频实体圆键：左上主页 / 右上信号源 / 左下返回 / 右下设置
+        dpad.topLeft?.let { b ->
+            Box(modifier = Modifier.align(Alignment.TopStart)) {
+                RemoteCircleButton(
+                    btn = b,
+                    isPower = false,
+                    isRecordMode = isRecordMode,
+                    isArmed = armedButtonId == b.id,
+                    circleSize = 48.dp,
+                    onClick = { onClickButton(b) },
+                    onEdit = { onEditButton(b) }
+                )
+            }
+        }
+        dpad.topRight?.let { b ->
+            Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                RemoteCircleButton(
+                    btn = b,
+                    isPower = false,
+                    isRecordMode = isRecordMode,
+                    isArmed = armedButtonId == b.id,
+                    circleSize = 48.dp,
+                    onClick = { onClickButton(b) },
+                    onEdit = { onEditButton(b) }
+                )
+            }
+        }
+        dpad.bottomLeft?.let { b ->
+            Box(modifier = Modifier.align(Alignment.BottomStart)) {
+                RemoteCircleButton(
+                    btn = b,
+                    isPower = false,
+                    isRecordMode = isRecordMode,
+                    isArmed = armedButtonId == b.id,
+                    circleSize = 48.dp,
+                    onClick = { onClickButton(b) },
+                    onEdit = { onEditButton(b) }
+                )
+            }
+        }
+        dpad.bottomRight?.let { b ->
+            Box(modifier = Modifier.align(Alignment.BottomEnd)) {
+                RemoteCircleButton(
+                    btn = b,
+                    isPower = false,
+                    isRecordMode = isRecordMode,
+                    isArmed = armedButtonId == b.id,
+                    circleSize = 48.dp,
+                    onClick = { onClickButton(b) },
+                    onEdit = { onEditButton(b) }
+                )
             }
         }
 
-        DirHit(dpad.up, "▲", Alignment.TopCenter, Modifier.padding(top = 6.dp))
-        DirHit(dpad.down, "▼", Alignment.BottomCenter, Modifier.padding(bottom = 6.dp))
-        DirHit(dpad.left, "◀", Alignment.CenterStart, Modifier.padding(start = 6.dp))
-        DirHit(dpad.right, "▶", Alignment.CenterEnd, Modifier.padding(end = 6.dp))
-
-        dpad.ok?.let { okBtn ->
-            val okArmed = armedButtonId == okBtn.id
-            Surface(
-                color = when {
-                    okArmed -> Color(0xFFFACC15)
-                    okBtn.isRecorded -> Color(0xFF334155)
-                    else -> Color(0xFF172033)
-                },
-                shape = CircleShape,
-                border = BorderStroke(
-                    width = if (okArmed) 2.5.dp else 1.5.dp,
-                    color = when {
-                        okArmed -> Color(0xFFF59E0B)
-                        isRecordMode && okBtn.isRecorded -> Color(0xFF22C55E)
-                        else -> Color(0xFF64748B)
+        // 中央圆形十字方向盘 + OK 确认大圆键
+        Box(
+            modifier = Modifier
+                .size(174.dp)
+                .clip(CircleShape)
+                .background(Color(0xFF1E293B))
+                .border(2.dp, Color(0xFF475569), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            @Composable
+            fun DirHit(btn: SavedIrButton, symbol: String, alignment: Alignment, padModifier: Modifier) {
+                val armed = armedButtonId == btn.id
+                Surface(
+                    color = if (armed) Color(0xFFFACC15) else Color.Transparent,
+                    shape = CircleShape,
+                    modifier = padModifier
+                        .align(alignment)
+                        .size(48.dp)
+                        .combinedClickable(
+                            onClick = { onClickButton(btn) },
+                            onLongClick = { if (isRecordMode) onEditButton(btn) }
+                        )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = if (armed) "录" else symbol,
+                            fontSize = if (armed) 12.sp else 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = when {
+                                armed -> Color(0xFF422006)
+                                btn.isRecorded -> Color(0xFFF8FAFC)
+                                else -> Color(0xFF64748B)
+                            }
+                        )
                     }
-                ),
-                shadowElevation = 6.dp,
-                modifier = Modifier
-                    .size(72.dp)
-                    .combinedClickable(
-                        onClick = { onClickButton(okBtn) },
-                        onLongClick = { if (isRecordMode) onEditButton(okBtn) }
-                    )
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = if (okArmed) "录入中" else "OK",
-                        fontSize = if (okArmed) 11.sp else 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (okArmed) Color(0xFF422006) else Color.White
-                    )
+                }
+            }
+
+            DirHit(dpad.up, "▲", Alignment.TopCenter, Modifier.padding(top = 4.dp))
+            DirHit(dpad.down, "▼", Alignment.BottomCenter, Modifier.padding(bottom = 4.dp))
+            DirHit(dpad.left, "◀", Alignment.CenterStart, Modifier.padding(start = 4.dp))
+            DirHit(dpad.right, "▶", Alignment.CenterEnd, Modifier.padding(end = 4.dp))
+
+            dpad.ok?.let { okBtn ->
+                val okArmed = armedButtonId == okBtn.id
+                Surface(
+                    color = when {
+                        okArmed -> Color(0xFFFACC15)
+                        okBtn.isRecorded -> Color(0xFF334155)
+                        else -> Color(0xFF172033)
+                    },
+                    shape = CircleShape,
+                    border = BorderStroke(
+                        width = if (okArmed) 2.5.dp else 1.5.dp,
+                        color = when {
+                            okArmed -> Color(0xFFF59E0B)
+                            isRecordMode && okBtn.isRecorded -> Color(0xFF22C55E)
+                            else -> Color(0xFF64748B)
+                        }
+                    ),
+                    shadowElevation = 6.dp,
+                    modifier = Modifier
+                        .size(66.dp)
+                        .combinedClickable(
+                            onClick = { onClickButton(okBtn) },
+                            onLongClick = { if (isRecordMode) onEditButton(okBtn) }
+                        )
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = if (okArmed) "录入中" else "OK",
+                            fontSize = if (okArmed) 11.sp else 16.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (okArmed) Color(0xFF422006) else Color.White
+                        )
+                    }
                 }
             }
         }

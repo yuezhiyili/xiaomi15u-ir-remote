@@ -121,9 +121,14 @@ class IrProtocolAndFlipperTest {
                     add(it.plusButton)
                     add(it.minusButton)
                 }
+                spec.centerBetweenRockers?.let { add(it) }
                 spec.dpad?.let {
                     add(it.up); add(it.down); add(it.left); add(it.right)
                     it.ok?.let { ok -> add(ok) }
+                    it.topLeft?.let { b -> add(b) }
+                    it.topRight?.let { b -> add(b) }
+                    it.bottomLeft?.let { b -> add(b) }
+                    it.bottomRight?.let { b -> add(b) }
                 }
                 addAll(spec.colorRow)
                 addAll(spec.mediaRow)
