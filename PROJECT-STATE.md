@@ -1,8 +1,8 @@
 # PROJECT-STATE: 小米 15 Ultra 红外学习与发射系统
 
 - **仓库路径**：`xiaomi15u-ir-remote/`（公开仓：https://github.com/yuezhiyili/xiaomi15u-ir-remote ）
-- **当前阶段**：硬件已下单，完成双轨接线图 + ESP32-C3 固件 + 小米 15 Ultra Android App（含 NEC 协议自动识别/反向编码 + Flipper `.ir` 码库导入，纯 Kotlin 核心单测 7/7 通过）
-- **主控与硬件定型（已下单 4 件套）**：
+- **当前阶段**：`v0.1.0` 已发布且全链路实机调通（硬件 4 件套已到货，ESP32-C3 固件烧录、USB-C 录码、小米 15 Ultra `ConsumerIrManager` 裸机发射均已实测通过；双轨接线图、NEC 协议自动识别/反向编码、Flipper `.ir` 码库导入导出及纯 Kotlin 核心单测 7/7 均已完成）
+- **主控与硬件定型（已到货并实机验证）**：
   1. 主控板：`DZQJ ESP32-C3 SuperMini`（已焊排针，Type-C 原生 USB-CDC，`VID=0x303A / PID=0x1001`）
   2. 接收模块：`VS1838B / HX1838` 38kHz 红外遥控接收模块（2.7V–5.5V，3 针：`OUT/S`、`VCC/+`、`GND/-`）
   3. 连接线：`40P 母对母杜邦线`（2.54mm，实际用 3 根）
@@ -16,6 +16,7 @@
   - 物理层：USB-C OTG 串口（USB-CDC，115200 8N1，按行 `\n` 分隔）
   - 上行 JSON：`{"type":"ir_raw","freq_hz":38000,"raw_us":[...],"count":N,"ts_ms":T}`
   - 下行命令：`PING` → `{"type":"pong",...}`；`STATUS` → 设备状态 JSON
-- **待实机验证项（货到后）**：
-  1. 烧录 `firmware/` 至 ESP32-C3 SuperMini，串口验证遥控器按键原始微秒波形输出
-  2. Android Studio 编译 `android-app/` 安装至小米 15 Ultra，实测 USB-C 录码 + `ConsumerIrManager` 发射
+- **已完成实机验证项**：
+  1. 已烧录 `firmware/` 至 ESP32-C3 SuperMini，串口实测成功捕获遥控器按键原始微秒波形 JSON（如 67 脉冲 NEC 帧）
+  2. 已在小米 15 Ultra 上安装 `android-app/`，实测 USB-C 录码 + 拔掉外设后 `ConsumerIrManager` 裸机发射均已调通
+  3. 已完成公开仓开源标准化并发布 GitHub Release `v0.1.0`
