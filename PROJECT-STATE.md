@@ -1,7 +1,8 @@
 # PROJECT-STATE: 小米 15 Ultra 红外学习与发射系统
 
 - **仓库路径**：`xiaomi15u-ir-remote/`（公开仓：https://github.com/yuezhiyili/xiaomi15u-ir-remote ）
-- **当前阶段**：`v0.1.0` 已发布且全链路实机调通（硬件 4 件套已到货，ESP32-C3 固件烧录、USB-C 录码、小米 15 Ultra `ConsumerIrManager` 裸机发射均已实测通过；双轨接线图、NEC 协议自动识别/反向编码、Flipper `.ir` 码库导入导出及纯 Kotlin 核心单测 7/7 均已完成）
+- **目标真机**：小米 15（`24129PN74C`，**Android 17 / API 37**，内置红外发射器 + USB-C OTG）
+- **当前阶段**：`v0.2.0` 已发布且全链路实机调通（已完成拟物实体遥控器 UI 重构、1:1 矢量图标对齐、双模式强区分、删除二次确认、连续录码修复、拍照/选图自动识键、38 键 LG OLED 电视码库及电脑端 Web/Android 17 仿真调试台）
 - **主控与硬件定型（已到货并实机验证）**：
   1. 主控板：`DZQJ ESP32-C3 SuperMini`（已焊排针，Type-C 原生 USB-CDC，`VID=0x303A / PID=0x1001`）
   2. 接收模块：`VS1838B / HX1838` 38kHz 红外遥控接收模块（2.7V–5.5V，3 针：`OUT/S`、`VCC/+`、`GND/-`）

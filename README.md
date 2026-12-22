@@ -16,8 +16,9 @@
 - **硬件零焊接、¥20 搞定**：`ESP32-C3 SuperMini（已焊排针）` + `VS1838B 模块` + 3 根母对母杜邦线，10 秒对插即用。
 - **±1μs 硬件级精准捕获**：基于 ESP-IDF 5.x 原生 `driver/rmt_rx.h`，支持电视、音箱、风扇、灯光及空调长帧，并支持 NEC 长按重复帧。
 - **即插即录、平时裸机发射**：录码时通过 Type-C OTG 串口连接；录完拔掉学习头，纯裸机使用手机原生 `ConsumerIrManager` 发射。
-- **像真实遥控器一样耐用顺手**：Material 3 双页网格面板，先选设备类型（音箱/电视/空调/风扇/灯光/投影/自定义）自动生成常用按键模板，逐个点按录码，点击发射带震动反馈。
-- **协议识别与生态兼容**：内置 **NEC / NECext** 自动识别与反向编码，支持导入/导出标准 **Flipper Zero `.ir`** 码库。
+- **像真实遥控器一样耐用顺手**：拟物深色磨砂机身 + 顶部 IR 发射灯 + 纯矢量实体图标（电源/静音大圆键、可折叠数字键盘、音量/频道大胶囊按住连发、圆形十字方向盘、四色白点键），遥控/录码双模式吸顶强区分，删除操作全程二次确认。
+- **拍照 / 选图自动识键 + 协议生态兼容**：支持拍照或相册选图自动识别键位（可选 AI 视觉 API + 本地离线兜底）；内置 **NEC / NECext** 自动识别与反向编码，支持导入/导出标准 **Flipper Zero `.ir`** 码库（内置 `codes/LG_OLED_TV.ir` 38 键完整码库）。
+- **电脑端免插手机调试台**：提供 Web 仿真调试台（支持 Chrome Web Serial 直连 ESP32-C3）及 Android 模拟器 USB 串口桥接脚本。
 
 ---
 
@@ -53,7 +54,7 @@
 - 首次空片插电脑若反复重启，按住板载 `BOOT` 键再插线即可安静进入下载模式。
 
 ### 2. 安装小米 15 / 15 Ultra App
-- 前往 [Releases](https://github.com/yuezhiyili/xiaomi15u-ir-remote/releases) 下载 `xiaomi15u-ir-remote-v0.1.0-debug.apk` 安装（兼容所有带红外发射器与 USB OTG 的 Android 10+ 手机）；
+- 前往 [Releases](https://github.com/yuezhiyili/xiaomi15u-ir-remote/releases) 下载 `xiaomi15u-ir-remote-v0.2.0-debug.apk` 安装（兼容所有带红外发射器与 USB OTG 的 Android 10–17 手机）；
 - 打开 App → 点 **「+ 添加设备」** → 切换右上角 **「录码模式」** → 插上 ESP32-C3 点 **「连接 USB-C 学习头」** → 点选按键并对着 VS1838B 按实体遥控器即可完成绑定；
 - 录完拔掉外设，拿小米 15 **背面相机模组**朝向家电点按键即可发射。
 
@@ -68,6 +69,8 @@ xiaomi15u-ir-remote/
 ├── hardware/                     # 双轨接线图（SVG / HTML）与 KiCad 8 工程原理图
 ├── firmware/                     # ESP32-C3 SuperMini 原生 RMT 硬件捕获固件（PlatformIO）
 ├── android-app/                  # 小米 15 / 15 Ultra 万能遥控器 App（Kotlin + Compose）
+├── codes/                        # 标准 Flipper .ir 红外码库（含 LG OLED 电视 38 键完整版）
+├── simulator/                    # 电脑端 Web 仿真调试台与 Android 模拟器 USB 串口桥接
 ├── docs/ue/                      # 引脚契约、USB-CDC JSON 协议与 App 交互规格
 ├── LICENSE                       # MIT License
 ├── THIRD_PARTY_NOTICES.md        # 第三方开源组件归属声明

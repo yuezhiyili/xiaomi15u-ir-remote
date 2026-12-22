@@ -6,14 +6,15 @@ plugins {
 
 android {
     namespace = "com.xiaomi15u.irremote"
+    // AGP 8.7.2 离线工具链使用 compileSdk 35 编译，targetSdk=37 适配 Android 17 行为变更
     compileSdk = 35
 
     defaultConfig {
         applicationId = "com.xiaomi15u.irremote"
         minSdk = 29
-        targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        targetSdk = 37
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     buildFeatures {

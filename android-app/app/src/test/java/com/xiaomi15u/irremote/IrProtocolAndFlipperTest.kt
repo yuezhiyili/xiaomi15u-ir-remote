@@ -105,4 +105,46 @@ class IrProtocolAndFlipperTest {
     fun rejectUnknownVersion() {
         FlipperIrParser.parse(header.replace("1", "2"))
     }
+
+    @Test
+    fun remoteLayoutPreservesAllButtonsWithoutDuplicates() {
+        for (type in DeviceType.entries) {
+            val btns = type.presetButtons.mapIndexed { idx, name ->
+                SavedIrButton(id = "${type.name}_$idx", name = name)
+            }
+            val spec = RemoteLayoutEngine.buildLayout(btns)
+            val flattened = buildList {
+                spec.powerButton?.let { add(it) }
+                spec.topRightButton?.let { add(it) }
+                addAll(spec.numpadButtons)
+                spec.rockers.forEach {
+                    add(it.plusButton)
+                    add(it.minusButton)
+                }
+                spec.dpad?.let {
+                    add(it.up); add(it.down); add(it.left); add(it.right)
+                    it.ok?.let { ok -> add(ok) }
+                }
+                addAll(spec.colorRow)
+                addAll(spec.mediaRow)
+                addAll(spec.gridButtons)
+            }
+            assertEquals("Button count mismatch for ${type.name}", btns.size, flattened.size)
+            assertEquals("Button IDs mismatch for ${type.name}", btns.map { it.id }.toSet(), flattened.map { it.id }.toSet())
+        }
+    }
+
+    @Test
+    fun speakerLayoutGroupsPowerMuteVolumeAndMedia() {
+        val btns = DeviceType.SPEAKER.presetButtons.mapIndexed { idx, name ->
+            SavedIrButton(id = "s_$idx", name = name)
+        }
+        val spec = RemoteLayoutEngine.buildLayout(btns)
+        assertEquals("电源", spec.powerButton?.name)
+        assertEquals("静音", spec.topRightButton?.name)
+        assertEquals(1, spec.rockers.size)
+        assertEquals("音量", spec.rockers.single().label)
+        assertEquals(3, spec.mediaRow.size)
+        assertEquals(listOf("蓝牙", "光纤"), spec.gridButtons.map { it.name })
+    }
 }

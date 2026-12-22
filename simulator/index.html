@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小米 15 万能红外遥控器 · 电脑端仿真调试台</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #2563eb;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --red: #dc2626;
+      --green: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top left, #172554 0%, #0b1120 45%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 24px;
+      padding: 20px 24px;
+      max-width: 1480px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    @media (max-width: 980px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    /* ================= 左侧：1:1 小米 15 手机真机框 ================= */
+    .phone-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .phone-bezel {
+      width: 392px;
+      height: 812px;
+      border-radius: 44px;
+      background: #020617;
+      padding: 12px;
+      border: 3px solid #334155;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    .phone-notch {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2px solid #1e293b;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .phone-screen {
+      flex: 1;
+      border-radius: 34px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #f1f5f9;
+      color: #0f172a;
+      position: relative;
+      transition: background 0.25s ease;
+    }
+    .phone-screen.remote-dark {
+      background: #0f172a;
+      color: #f8fafc;
+    }
+    .phone-screen.record-amber {
+      background: #fffbeb;
+      color: #0f172a;
+    }
+    .status-bar {
+      height: 30px;
+      padding: 6px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+      flex-shrink: 0;
+    }
+    .app-header {
+      padding: 8px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-subtitle {
+      font-size: 10px;
+      opacity: 0.78;
+      margin-top: 2px;
+    }
+    .app-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 14px 20px;
+      position: relative;
+    }
+    .app-body::-webkit-scrollbar { width: 4px; }
+    .app-body::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 4px; }
+
+    /* 首页设备列表 */
+    .banner {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .banner.info { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; }
+    .banner.dark { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .banner.amber { background: #fff7ed; color: #78350f; border: 1px solid #f59e0b; }
+    .banner.armed { background: #fde68a; color: #78350f; border: 1px solid #d97706; font-weight: 600; }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .device-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      border: 1px solid #e2e8f0;
+    }
+    .device-card:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12); }
+    .device-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .del-chip {
+      font-size: 11px;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .progress-track {
+      height: 5px;
+      border-radius: 3px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #0f766e;
+      transition: width 0.2s ease;
+    }
+    .fab {
+      position: sticky;
+      bottom: 8px;
+      float: right;
+      margin-top: 12px;
+      background: #1d4ed8;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.35);
+    }
+
+    /* 双段式模式切换 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 15px;
+      margin-bottom: 8px;
+    }
+    .mode-switch.remote { background: #1e293b; border: 1px solid #334155; }
+    .mode-switch.record { background: #fde68a; border: 1px solid #f59e0b; }
+    .mode-btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active-remote { background: #2563eb; color: #fff; }
+    .mode-btn.inactive-remote { color: #92400e; }
+    .mode-btn.active-record { background: #d97706; color: #fff; }
+    .mode-btn.inactive-record { color: #94a3b8; }
+
+    /* 录码工具栏 */
+    .record-toolbar {
+      background: #fff;
+      border: 1px solid #fcd34d;
+      border-radius: 14px;
+      padding: 9px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .usb-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .usb-btn.disconnected { background: #d97706; }
+    .usb-btn.connected { background: #0f766e; }
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .mini-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #1e293b;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 拟物遥控器机身 */
+    .remote-body {
+      width: 100%;
+      max-width: 332px;
+      margin: 4px auto 12px;
+      border-radius: 36px;
+      background: linear-gradient(180deg, #1f2937 0%, #111827 100%);
+      border: 2px solid #334155;
+      padding: 16px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+    .remote-body.record-border {
+      border: 2.5px solid #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18), 0 14px 30px rgba(0, 0, 0, 0.3);
+    }
+    .ir-led-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      color: #64748b;
+    }
+    .ir-led-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #334155;
+      transition: all 0.1s ease;
+    }
+    .ir-led-dot.tx { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
+    .ir-led-dot.rx-online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .ir-led-dot.rx-wait { background: #f59e0b; }
+
+    .top-circles {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+    .circle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      position: relative;
+    }
+    .circle-key {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 1.5px solid #475569;
+      background: #334155;
+      color: #fff;
+      font-size: 21px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+      transition: transform 0.08s ease;
+    }
+    .circle-key:active { transform: scale(0.94); }
+    .circle-key.power.recorded { background: #dc2626; border-color: #f87171; }
+    .circle-key.power.unrecorded { background: #7f1d1d; color: #fca5a5; }
+    .circle-key.unrecorded { background: #1e293b; color: #64748b; box-shadow: none; }
+    .circle-key.armed { background: #facc15 !important; color: #422006 !important; border: 3px solid #f59e0b !important; }
+    .circle-key.rec-ok { border-color: #22c55e; }
+    .key-caption { font-size: 11px; color: #cbd5e1; }
+    .key-caption.armed { color: #fde047; font-weight: 700; }
+
+    .rockers-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-evenly;
+      gap: 12px;
+    }
+    .rocker {
+      width: 84px;
+      height: 148px;
+      border-radius: 36px;
+      background: #273449;
+      border: 1.5px solid #475569;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.35);
+    }
+    .rocker-half {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rocker-half:active { background: rgba(255,255,255,0.12); }
+    .rocker-half.unrecorded { background: #172033; color: #64748b; }
+    .rocker-half.armed { background: #facc15 !important; color: #422006 !important; font-size: 11px; }
+    .rocker-label {
+      background: #1e293b;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      padding: 3px 0;
+    }
+    .dot-indicator {
+      position: absolute;
+      top: 6px;
+      right: 9px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .media-bar {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 26px;
+      padding: 5px;
+      display: flex;
+      gap: 6px;
+    }
+    .media-pill {
+      flex: 1;
+      height: 48px;
+      border-radius: 20px;
+      border: none;
+      background: #334155;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      gap: 2px;
+    }
+    .media-pill.unrecorded { background: #172033; color: #64748b; }
+    .media-pill.armed { background: #facc15 !important; color: #422006 !important; border: 2px solid #f59e0b; }
+
+    .keys-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    .grid-key {
+      height: 70px;
+      border-radius: 17px;
+      background: #273449;
+      border: 1px solid #3b4c66;
+      color: #f8fafc;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 4px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    }
+    .grid-key:active { transform: scale(0.96); }
+    .grid-key.unrecorded { background: #172033; color: #64748b; border-color: #1e293b; box-shadow: none; }
+    .grid-key.rec-ok { border-color: #22c55e; }
+    .grid-key.armed { background: #facc15 !important; color: #422006 !important; border: 2px solid #f59e0b !important; }
+    .grid-key .k-icon { font-size: 15px; }
+    .grid-key .k-name { font-size: 11px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid-key .k-sub { font-size: 9px; opacity: 0.85; }
+
+    .gear-btn {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fde047;
+      font-size: 11px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 手机内 Modal 弹窗（二次确认 / 编辑 / 新增） */
+    .modal-mask {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.62);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal-card {
+      width: 100%;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+    }
+    .modal-card h3 { margin: 0 0 10px; font-size: 16px; }
+    .modal-card p { margin: 0 0 14px; font-size: 13px; color: #475569; line-height: 1.5; white-space: pre-line; }
+    .modal-input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost { background: #f1f5f9; color: #334155; }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-teal { background: #0f766e; color: #fff; }
+
+    /* ================= 右侧：电脑端仿真调试面板 ================= */
+    .debug-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .sim-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .sim-btn:hover { background: #334155; }
+    .sim-btn small { display: block; color: #94a3b8; font-weight: 400; font-size: 10px; margin-top: 2px; }
+
+    .serial-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .log-box {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      height: 240px;
+      overflow-y: auto;
+      font-family: Consolas, "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+    .log-line { margin-bottom: 4px; word-break: break-all; }
+    .log-tx { color: #f87171; }
+    .log-rx { color: #4ade80; }
+    .log-sys { color: #93c5fd; }
+    .log-warn { color: #fbbf24; }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .type-chip {
+      padding: 8px 4px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .type-chip.sel { background: #dbeafe; border-color: #1d4ed8; font-weight: 700; color: #1e3a8a; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>
+      <span>📡 小米 15 万能红外遥控器 · 电脑端仿真调试台</span>
+      <span class="badge">1:1 复刻新版 APK 逻辑</span>
+    </h1>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn btn-ghost" onclick="exportBackupJson()" style="background:#1e293b;color:#e2e8f0;">导出 ir_devices_v2.json</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('jsonImportInput').click()" style="background:#1e293b;color:#e2e8f0;">导入 JSON</button>
+      <button class="btn btn-danger" onclick="resetDemoData()" style="padding:7px 12px;">重置演示数据</button>
+      <input id="jsonImportInput" type="file" accept=".json" style="display:none" onchange="importBackupJson(event)" />
+      <input id="irImportInput" type="file" accept=".ir,.txt" style="display:none" onchange="importFlipperIrFile(event)" />
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- 左侧：1:1 手机屏幕仿真 -->
+    <div class="phone-stage">
+      <div class="phone-bezel">
+        <div class="phone-notch"></div>
+        <div id="phoneScreen" class="phone-screen"></div>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin-top:10px;text-align:center;">
+        提示：左侧完全复刻手机 App 交互（含长按连发、双模式、二次确认、连续录码）
+      </p>
+    </div>
+
+    <!-- 右侧：电脑调试控制台 -->
+    <div class="debug-col">
+      <!-- 1. 真硬件直连（Chrome Web Serial） -->
+      <div class="card">
+        <h2>
+          <span>🔌 真硬件直连（ESP32-C3 USB 串口）</span>
+          <span id="hwStateTag" class="badge">未连接实体硬件</span>
+        </h2>
+        <p class="hint">
+          把 <b>ESP32-C3 SuperMini + VS1838B</b> 直接插在电脑 USB 口，点下方按钮选择 COM 口（115200 8N1），即可用真实遥控器直接在电脑上录码并测试，无需反复插拔手机！
+        </p>
+        <div class="serial-row">
+          <button id="webSerialBtn" class="btn btn-teal" onclick="toggleWebSerial()">连接电脑 USB 上的 ESP32-C3</button>
+          <button class="btn btn-ghost" style="background:#1e293b;color:#e2e8f0;" onclick="sendSerialCommand('PING')">发 PING</button>
+          <button class="btn btn-ghost" style="background:#1e293b;color:#e2e8f0;" onclick="sendSerialCommand('STATUS')">发 STATUS</button>
+        </div>
+      </div>
+
+      <!-- 2. 虚拟红外信号注入器（零硬件也能测全流程） -->
+      <div class="card">
+        <h2><span>🎮 虚拟遥控器信号发射器（零硬件调试）</span></h2>
+        <p class="hint">
+          在左侧手机切到 <b>「🔧 录码编辑」</b> 并点「连接 USB-C 学习头（模拟）」后，点下面任意按键即可向 App 注入红外波形，实测连续录码、自动跳下一键、550ms 防串录冷却、重复帧过滤与断开重连：
+        </p>
+        <div class="sim-grid">
+          <button class="sim-btn" onclick="injectVirtualNec(0x00, 0x45, '虚拟电源键')">
+            发送 NEC · 电源
+            <small>Addr 0x0000 · Cmd 0x45</small>
+          </button>
+          <button class="sim-btn" onclick="injectVirtualNec(0x00, 0x47, '虚拟静音键')">
+            发送 NEC · 静音
+            <small>Addr 0x0000 · Cmd 0x47</small>
+          </button>
+          <button class="sim-btn" onclick="injectVirtualNec(0x00, 0x40, '虚拟音量+')">
+            发送 NEC · 音量+
+            <small>Addr 0x0000 · Cmd 0x40</small>
+          </button>
+          <button class="sim-btn" onclick="injectVirtualNec(0x00, 0x19, '虚拟音量-')">
+            发送 NEC · 音量-
+            <small>Addr 0x0000 · Cmd 0x19</small>
+          </button>
+          <button class="sim-btn" onclick="injectVirtualNec(0x1234, 0xA5, 'NECext 扩展码', true)">
+            发送 NECext 扩展帧
+            <small>Addr 0x1234 · Cmd 0xA5</small>
+          </button>
+          <button class="sim-btn" onclick="injectNecRepeat()">
+            发送 NEC 重复帧
+            <small>9000+2250+560 (应忽略)</small>
+          </button>
+          <button class="sim-btn" onclick="injectBurstDoubleFrame()">
+            模拟连发 2 帧 (40ms)
+            <small>验证 550ms 防串录冷却</small>
+          </button>
+          <button class="sim-btn" onclick="injectVirtualDisconnect()" style="border-color:#7f1d1d;color:#fca5a5;">
+            模拟 USB 意外拔出
+            <small>验证断开同步不假死</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. 实时收发波形与事件日志 -->
+      <div class="card" style="flex:1; display:flex; flex-direction:column;">
+        <h2>
+          <span>📟 实时发射 / 录码 / 串口事件日志</span>
+          <button class="btn btn-ghost" style="background:#1e293b;color:#cbd5e1;padding:4px 10px;font-size:11px;" onclick="clearLogs()">清空日志</button>
+        </h2>
+        <div id="logBox" class="log-box"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ================= 1. 预设模板与布局引擎（与 Android RemoteLayoutEngine.kt 1:1 同步） =================
+const DEVICE_TYPES = [
+  { key: 'SPEAKER', label: '音箱', badge: '🔊', preset: ['电源','静音','音量+','音量-','上一曲','播放/暂停','下一曲','蓝牙','光纤'] },
+  { key: 'TV', label: '电视', badge: '📺', preset: ['电源','静音','音量+','音量-','频道+','频道-','主页','返回','确认'] },
+  { key: 'AC', label: '空调', badge: '❄️', preset: ['开关','制冷','制热','温度+','温度-','风速','扫风','定时'] },
+  { key: 'FAN', label: '风扇', badge: '🌀', preset: ['开关','风速','摇头','模式','定时','睡眠'] },
+  { key: 'LIGHT', label: '灯光', badge: '💡', preset: ['开关','亮度+','亮度-','冷光','暖光','夜灯'] },
+  { key: 'PROJECTOR', label: '投影仪', badge: '📽️', preset: ['电源','信号源','音量+','音量-','确认','返回','菜单','对焦'] },
+  { key: 'CUSTOM', label: '自定义', badge: '🎛️', preset: ['电源','功能 1','功能 2'] }
+];
+
+function getTypeMeta(key) {
+  return DEVICE_TYPES.find(t => t.key === key) || DEVICE_TYPES[DEVICE_TYPES.length - 1];
+}
+
+function uid() {
+  return 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+const isPowerName = n => n.includes('电源') || n.includes('开关') || n.toLowerCase() === 'power';
+const isTopRightName = n => n.includes('静音') || n.toLowerCase() === 'mute' || n.includes('信号源') || n.includes('输入') || n.includes('定时');
+const isPrevName = n => n.includes('上一曲') || n.includes('上一首') || n.toLowerCase() === 'prev';
+const isPlayName = n => n.includes('播放') || n.includes('暂停') || n.toLowerCase() === 'play';
+const isNextName = n => n.includes('下一曲') || n.includes('下一首') || n.toLowerCase() === 'next';
+
+function iconForButton(n) {
+  if (isPowerName(n)) return '⏻';
+  if (n.includes('静音') || n.toLowerCase() === 'mute') return '🔇';
+  if (n.includes('音量+') || n.includes('音量加')) return '🔊';
+  if (n.includes('音量-') || n.includes('音量减')) return '🔉';
+  if (n.includes('上一')) return '⏮';
+  if (n.includes('下一')) return '⏭';
+  if (n.includes('播放') || n.includes('暂停')) return '⏯';
+  if (n.includes('主页') || n.toLowerCase() === 'home') return '⌂';
+  if (n.includes('返回') || n.toLowerCase() === 'back') return '↩';
+  if (n.includes('确认') || n.toLowerCase() === 'ok') return '✓';
+  if (n.includes('菜单') || n.toLowerCase() === 'menu') return '☰';
+  if (n.includes('制冷')) return '❄';
+  if (n.includes('制热')) return '☀';
+  if (n.includes('风速') || n.includes('扫风') || n.includes('摇头')) return '〰';
+  if (n.includes('定时')) return '⏱';
+  if (n.includes('睡眠') || n.includes('夜灯')) return '☾';
+  if (n.includes('冷光') || n.includes('暖光') || n.includes('亮度')) return '☀';
+  if (n.includes('蓝牙')) return 'ᛒ';
+  if (n.includes('光纤') || n.includes('同轴') || n.includes('信号源')) return '⇄';
+  if (n.includes('对焦')) return '◎';
+  if (n.includes('模式')) return '◈';
+  return '●';
+}
+
+function buildRemoteLayout(buttons) {
+  const used = new Set();
+  const power = buttons.find(b => isPowerName(b.name)) || null;
+  if (power) used.add(power.id);
+
+  const topRight = buttons.find(b => !used.has(b.id) && isTopRightName(b.name)) || null;
+  if (topRight) used.add(topRight.id);
+
+  const rockerSpecs = [
+    ['音量', ['音量+','音量加','VOL+','VOL_UP'], ['音量-','音量减','VOL-','VOL_DOWN']],
+    ['频道', ['频道+','频道加','CH+','CH_UP'], ['频道-','频道减','CH-','CH_DOWN']],
+    ['温度', ['温度+','温度加','TEMP+'], ['温度-','温度减','TEMP-']],
+    ['亮度', ['亮度+','亮度加','BRIGHT+'], ['亮度-','亮度减','BRIGHT-']]
+  ];
+  const rockers = [];
+  for (const [label, plusKeys, minusKeys] of rockerSpecs) {
+    const plus = buttons.find(b => !used.has(b.id) && plusKeys.some(k => k.toLowerCase() === b.name.toLowerCase()));
+    const minus = buttons.find(b => !used.has(b.id) && b.id !== plus?.id && minusKeys.some(k => k.toLowerCase() === b.name.toLowerCase()));
+    if (plus && minus) {
+      used.add(plus.id); used.add(minus.id);
+      rockers.push({ label, plusButton: plus, minusButton: minus });
+    }
+  }
+
+  const prev = buttons.find(b => !used.has(b.id) && isPrevName(b.name));
+  const play = buttons.find(b => !used.has(b.id) && b.id !== prev?.id && isPlayName(b.name));
+  const next = buttons.find(b => !used.has(b.id) && b.id !== prev?.id && b.id !== play?.id && isNextName(b.name));
+  const mediaRow = [prev, play, next].filter(Boolean);
+  if (mediaRow.length >= 2) {
+    mediaRow.forEach(b => used.add(b.id));
+  } else {
+    mediaRow.length = 0;
+  }
+
+  const gridButtons = buttons.filter(b => !used.has(b.id));
+  return { power, topRight, rockers, mediaRow, gridButtons };
+}
+
+// ================= 2. NEC 编解码器（与 NecProtocolDecoder.kt 一致） =================
+function matchesUs(val, target) {
+  return val >= Math.ceil(target * 0.75) && val <= Math.floor(target * 1.25);
+}
+
+function encodeNecRaw(address, command, extended = false) {
+  const paired = b => b | ((b ^ 0xff) << 8);
+  const addr = extended ? (address & 0xffff) : paired(address & 0xff);
+  const cmd = paired(command & 0xff);
+  const bits = (addr | (cmd << 16)) >>> 0;
+  const raw = [];
+  raw.push(9000, 4500);
+  for (let i = 0; i < 32; i++) {
+    raw.push(560);
+    raw.push(((bits >>> i) & 1) ? 1690 : 560);
+  }
+  raw.push(560);
+  return raw;
+}
+
+function decodeNec(rawUs) {
+  let size = rawUs.length;
+  if (size % 2 === 0 && rawUs[size - 1] > 0) size -= 1;
+  if (size !== 3 && size !== 67) return null;
+  if (!matchesUs(rawUs[0], 9000) || !matchesUs(rawUs[size - 1], 560)) return null;
+  if (size === 3) return matchesUs(rawUs[1], 2250) ? { repeat: true } : null;
+  if (!matchesUs(rawUs[1], 4500)) return null;
+  let bits = 0;
+  for (let i = 0; i < 32; i++) {
+    if (!matchesUs(rawUs[2 + i * 2], 560)) return null;
+    const space = rawUs[3 + i * 2];
+    if (matchesUs(space, 1690)) bits = (bits | (1 << i)) >>> 0;
+    else if (!matchesUs(space, 560)) return null;
+  }
+  const cmd = (bits >>> 16) & 0xff;
+  if (((bits >>> 24) & 0xff) !== (cmd ^ 0xff)) return null;
+  const low = bits & 0xff;
+  const extended = (((bits >>> 8) & 0xff) !== (low ^ 0xff));
+  const addr = extended ? (bits & 0xffff) : low;
+  const protocol = extended ? 'NECext' : 'NEC';
+  const addressHex = '0x' + addr.toString(16).toUpperCase().padStart(4, '0');
+  const commandHex = '0x' + cmd.toString(16).toUpperCase().padStart(2, '0');
+  return { repeat: false, protocol, addressHex, commandHex, label: `${protocol} · Addr ${addressHex} · Cmd ${commandHex}` };
+}
+
+// ================= 3. 状态存储与演示数据 =================
+const STORAGE_KEY = 'xiaomi15u_ir_sim_devices_v2';
+
+function makeDemoDevices() {
+  const spk = getTypeMeta('SPEAKER');
+  const tv = getTypeMeta('TV');
+  return [
+    {
+      id: 'demo_speaker',
+      name: '客厅漫步者音箱',
+      type: 'SPEAKER',
+      buttons: spk.preset.map((name, idx) => {
+        if (idx < 4) {
+          const cmd = 0x40 + idx;
+          return {
+            id: 'spk_' + idx, name, freqHz: 38000,
+            rawUs: encodeNecRaw(0x00, cmd, false),
+            protocol: 'NEC', addressHex: '0x0000', commandHex: '0x' + cmd.toString(16).toUpperCase().padStart(2, '0')
+          };
+        }
+        return { id: 'spk_' + idx, name, freqHz: 38000, rawUs: [] };
+      })
+    },
+    {
+      id: 'demo_tv',
+      name: '卧室电视',
+      type: 'TV',
+      buttons: tv.preset.map((name, idx) => ({ id: 'tv_' + idx, name, freqHz: 38000, rawUs: [] }))
+    }
+  ];
+}
+
+let state = {
+  devices: JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || makeDemoDevices(),
+  activeDeviceId: null,
+  statusBanner: '红外发射器就绪 · 选择设备即可遥控（电脑仿真模式）',
+  isRecordMode: false,
+  usbConnected: false,
+  armedButtonId: null,
+  autoAdvance: true,
+  autoAdvanceCooldownUntilMs: 0,
+  rxFrameCount: 0,
+  txLedLit: false,
+  modal: null // { type: 'addDevice' | 'delDevice' | 'addBtn' | 'renameDev' | 'editBtn' | 'delBtn', payload }
+};
+
+let txLedTimer = null;
+let repeatTimer = null;
+let repeatDelayTimer = null;
+
+function saveDevices() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.devices));
+}
+
+function getActiveDevice() {
+  return state.devices.find(d => d.id === state.activeDeviceId) || null;
+}
+
+function addLog(msg, cls = 'log-sys') {
+  const box = document.getElementById('logBox');
+  const time = new Date().toTimeString().slice(0, 8);
+  const div = document.createElement('div');
+  div.className = 'log-line ' + cls;
+  div.textContent = `[${time}] ${msg}`;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function clearLogs() { document.getElementById('logBox').innerHTML = ''; }
+
+// ================= 4. 核心交互逻辑（与 Android MainActivity.kt 同步） =================
+function openDevice(id) {
+  state.activeDeviceId = id;
+  const dev = getActiveDevice();
+  const anyRecorded = dev.buttons.some(b => b.rawUs && b.rawUs.length > 0);
+  state.isRecordMode = !anyRecorded;
+  state.armedButtonId = null;
+  state.statusBanner = state.isRecordMode
+    ? '已进入「录码编辑模式」· 点连接学习头后即可录码'
+    : '已进入「遥控模式」· 点击按键即可模拟发射';
+  render();
+}
+
+function goBack() {
+  state.activeDeviceId = null;
+  state.armedButtonId = null;
+  state.statusBanner = '红外发射器就绪 · 选择设备即可遥控';
+  render();
+}
+
+function setMode(record) {
+  state.isRecordMode = record;
+  if (!record) {
+    state.armedButtonId = null;
+    state.statusBanner = '已切换到「遥控模式」· 点击实体按键即可直接发射';
+  } else {
+    state.statusBanner = state.usbConnected
+      ? '已切换到「录码编辑模式」· 点选任意按键即可录入红外码'
+      : '已切换到「录码编辑模式」· 请先连接 USB-C 学习头';
+  }
+  render();
+}
+
+function fireButton(btnId) {
+  const dev = getActiveDevice();
+  const btn = dev?.buttons.find(b => b.id === btnId);
+  if (!btn) return;
+  if (!btn.rawUs || btn.rawUs.length === 0) {
+    state.statusBanner = `「${btn.name}」尚未录码，请切到顶部「🔧 录码编辑」绑定`;
+    render();
+    return;
+  }
+  state.txLedLit = true;
+  clearTimeout(txLedTimer);
+  txLedTimer = setTimeout(() => { state.txLedLit = false; render(); }, 180);
+  state.statusBanner = `📡 已发射「${btn.name}」`;
+  addLog(`TX [${dev.name} -> ${btn.name}] freq=${btn.freqHz}Hz, ${btn.protocol || 'Raw'} ${btn.commandHex || ''} (${btn.rawUs.length}段)`, 'log-tx');
+  render();
+}
+
+function startRockerRepeat(btnId) {
+  stopRockerRepeat();
+  fireButton(btnId);
+  repeatDelayTimer = setTimeout(() => {
+    repeatTimer = setInterval(() => fireButton(btnId), 220);
+  }, 380);
+}
+function stopRockerRepeat() {
+  clearTimeout(repeatDelayTimer);
+  clearInterval(repeatTimer);
+  repeatDelayTimer = null;
+  repeatTimer = null;
+}
+
+function selectForRecording(btnId) {
+  const dev = getActiveDevice();
+  const btn = dev?.buttons.find(b => b.id === btnId);
+  if (!btn) return;
+  if (!state.usbConnected) {
+    state.statusBanner = '请先点上方「连接 USB-C 学习头」，再点按键录码';
+    render();
+    return;
+  }
+  state.autoAdvanceCooldownUntilMs = 0;
+  if (state.armedButtonId === btn.id) {
+    state.armedButtonId = null;
+    state.statusBanner = `已取消选中「${btn.name}」，可点其他按键继续录码`;
+  } else {
+    state.armedButtonId = btn.id;
+    state.statusBanner = `📡 正在等待录入「${btn.name}」：请点右侧虚拟按键或按真实遥控器...`;
+  }
+  render();
+}
+
+function toggleSimUsb() {
+  if (state.usbConnected) {
+    state.usbConnected = false;
+    state.armedButtonId = null;
+    state.autoAdvanceCooldownUntilMs = 0;
+    state.statusBanner = '已断开学习头，可切回「遥控模式」纯裸机发射';
+    addLog('USB 学习头已手动断开', 'log-sys');
+  } else {
+    state.usbConnected = true;
+    const dev = getActiveDevice();
+    const firstEmpty = dev?.buttons.find(b => !b.rawUs || b.rawUs.length === 0);
+    if (firstEmpty && !state.armedButtonId) {
+      state.armedButtonId = firstEmpty.id;
+      state.statusBanner = `📡 已连接学习头，已自动选中「${firstEmpty.name}」，请按遥控器...`;
+    } else {
+      state.statusBanner = '已连接 ESP32-C3 学习头，请点选下方按键录码';
+    }
+    addLog('USB 学习头已连接（仿真/串口就绪）', 'log-rx');
+  }
+  render();
+}
+
+function handleIncomingIrFrame(freqHz, rawUs, sourceLabel = 'IR') {
+  if (!state.activeDeviceId || !state.isRecordMode) {
+    addLog(`忽略到达的红外帧（当前不在录码模式，${rawUs.length}段）`, 'log-warn');
+    return;
+  }
+  if (!state.usbConnected) {
+    addLog('未连接学习头，请先在手机界面点「连接 USB-C 学习头」', 'log-warn');
+    return;
+  }
+  state.rxFrameCount += 1;
+  const decoded = decodeNec(rawUs);
+  if (decoded && decoded.repeat) {
+    addLog(`RX [${sourceLabel}] 检测到 NEC 重复帧 (3段)，已自动忽略`, 'log-warn');
+    render();
+    return;
+  }
+  const now = performance.now();
+  if (now < state.autoAdvanceCooldownUntilMs) {
+    addLog(`RX [${sourceLabel}] 处于 550ms 防串录冷却期内，已拦截防止误录下一键`, 'log-warn');
+    render();
+    return;
+  }
+  const dev = getActiveDevice();
+  const targetId = state.armedButtonId;
+  if (!targetId) {
+    state.statusBanner = `已收到红外信号（第 ${state.rxFrameCount} 帧 · ${rawUs.length}段），请先点选下方一个按键再按遥控器`;
+    addLog(`RX [${sourceLabel}] 未选中按键，仅展示计数`, 'log-rx');
+    render();
+    return;
+  }
+  const idx = dev.buttons.findIndex(b => b.id === targetId);
+  const targetBtn = dev.buttons[idx];
+  if (!targetBtn) return;
+
+  targetBtn.freqHz = freqHz;
+  targetBtn.rawUs = rawUs.slice();
+  targetBtn.protocol = decoded ? decoded.protocol : null;
+  targetBtn.addressHex = decoded ? decoded.addressHex : null;
+  targetBtn.commandHex = decoded ? decoded.commandHex : null;
+  saveDevices();
+
+  const tag = decoded ? decoded.label : `${rawUs.length}段 Raw`;
+  addLog(`RX [${sourceLabel}] 成功绑定「${targetBtn.name}」<- ${tag}`, 'log-rx');
+
+  if (state.autoAdvance) {
+    const nextEmpty = dev.buttons.slice(idx + 1).find(b => !b.rawUs || b.rawUs.length === 0)
+      || dev.buttons.find(b => !b.rawUs || b.rawUs.length === 0);
+    if (nextEmpty) {
+      state.armedButtonId = nextEmpty.id;
+      state.autoAdvanceCooldownUntilMs = performance.now() + 550;
+      state.statusBanner = `✅ 已绑定「${targetBtn.name}」（${tag}）→ 自动等待下一键「${nextEmpty.name}」`;
+    } else {
+      state.armedButtonId = null;
+      state.autoAdvanceCooldownUntilMs = 0;
+      state.statusBanner = `🎉 已绑定「${targetBtn.name}」（${tag}），全部按键录码完成！可切到遥控模式使用`;
+    }
+  } else {
+    state.armedButtonId = null;
+    state.autoAdvanceCooldownUntilMs = 0;
+    state.statusBanner = `✅ 已绑定「${targetBtn.name}」（${tag}），请继续点下一个按键录码`;
+  }
+  render();
+}
+
+// ================= 5. 右侧虚拟注入 + 真 Web Serial 串口直连 =================
+function injectVirtualNec(addr, cmd, label, ext = false) {
+  if (!state.usbConnected && state.activeDeviceId && state.isRecordMode) {
+    toggleSimUsb();
+  }
+  const raw = encodeNecRaw(addr, cmd, ext);
+  handleIncomingIrFrame(38000, raw, label);
+}
+
+function injectNecRepeat() {
+  handleIncomingIrFrame(38000, [9000, 2250, 560], 'NEC Repeat');
+}
+
+function injectBurstDoubleFrame() {
+  if (!state.usbConnected && state.activeDeviceId && state.isRecordMode) {
+    toggleSimUsb();
+  }
+  const raw = encodeNecRaw(0x00, 0x55, false);
+  handleIncomingIrFrame(38000, raw, '连发第1帧');
+  setTimeout(() => handleIncomingIrFrame(38000, raw, '连发第2帧(+40ms)'), 40);
+}
+
+function injectVirtualDisconnect() {
+  if (!state.usbConnected) {
+    addLog('当前本来就未连接学习头', 'log-warn');
+    return;
+  }
+  state.usbConnected = false;
+  state.armedButtonId = null;
+  state.autoAdvanceCooldownUntilMs = 0;
+  state.statusBanner = 'USB 学习头已断开（模拟意外拔出）';
+  addLog('模拟触发 onRunError：usbConnected 已自动置回 false', 'log-warn');
+  render();
+}
+
+// Chrome Web Serial API 真硬件直连 ESP32-C3
+let serialPort = null;
+let serialReader = null;
+let serialKeepReading = false;
+
+async function toggleWebSerial() {
+  if (!('serial' in navigator)) {
+    alert('当前浏览器不支持 Web Serial API，请使用新版 Chrome 或 Edge 打开本页面。');
+    return;
+  }
+  if (serialPort) {
+    serialKeepReading = false;
+    try { await serialReader?.cancel(); } catch {}
+    try { await serialPort.close(); } catch {}
+    serialPort = null;
+    document.getElementById('hwStateTag').textContent = '未连接实体硬件';
+    document.getElementById('webSerialBtn').textContent = '连接电脑 USB 上的 ESP32-C3';
+    addLog('已关闭电脑实体串口连接', 'log-sys');
+    return;
+  }
+  try {
+    serialPort = await navigator.serial.requestPort();
+    await serialPort.open({ baudRate: 115200 });
+    document.getElementById('hwStateTag').textContent = '已连真实 ESP32-C3';
+    document.getElementById('webSerialBtn').textContent = '断开实体 ESP32-C3 串口';
+    if (!state.usbConnected) {
+      state.usbConnected = true;
+      render();
+    }
+    addLog('已成功打开真实 ESP32-C3 串口 (115200 8N1)', 'log-rx');
+    serialKeepReading = true;
+    readSerialLoop();
+    sendSerialCommand('PING');
+  } catch (err) {
+    serialPort = null;
+    addLog('串口打开取消或失败：' + err.message, 'log-warn');
+  }
+}
+
+async function readSerialLoop() {
+  const decoder = new TextDecoderStream();
+  serialPort.readable.pipeTo(decoder.writable);
+  serialReader = decoder.readable.getReader();
+  let buf = '';
+  try {
+    while (serialKeepReading) {
+      const { value, done } = await serialReader.read();
+      if (done) break;
+      if (value) {
+        buf += value;
+        let idx;
+        while ((idx = buf.indexOf('\n')) >= 0) {
+          const line = buf.slice(0, idx).trim();
+          buf = buf.slice(idx + 1);
+          if (line.startsWith('{')) {
+            try {
+              const obj = JSON.parse(line);
+              if (obj.type === 'ir_raw' && Array.isArray(obj.raw_us)) {
+                handleIncomingIrFrame(obj.freq_hz || 38000, obj.raw_us, '真实ESP32-C3');
+              } else {
+                addLog('ESP32-C3: ' + line, 'log-sys');
+              }
+            } catch {}
+          }
+        }
+      }
+    }
+  } catch (e) {
+    addLog('实体串口断开：' + e.message, 'log-warn');
+    state.usbConnected = false;
+    state.armedButtonId = null;
+    render();
+  }
+}
+
+async function sendSerialCommand(cmd) {
+  if (!serialPort || !serialPort.writable) {
+    addLog(`未连实体串口，模拟发送 ${cmd} -> {"type":"pong","board":"SIM-ESP32-C3","rx_gpio":4}`, 'log-sys');
+    return;
+  }
+  const writer = serialPort.writable.getWriter();
+  await writer.write(new TextEncoder().encode(cmd + '\n'));
+  writer.releaseLock();
+  addLog('已向实体 ESP32-C3 发送：' + cmd, 'log-sys');
+}
+
+// ================= 6. 导入 / 导出 =================
+function exportBackupJson() {
+  const blob = new Blob([JSON.stringify(state.devices, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, 'ir_devices_v2.json');
+  addLog('已导出 ir_devices_v2.json', 'log-sys');
+}
+function importBackupJson(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  file.text().then(txt => {
+    const arr = JSON.parse(txt);
+    if (Array.isArray(arr)) {
+      state.devices = arr;
+      state.activeDeviceId = null;
+      saveDevices();
+      addLog(`已导入 JSON，共 ${arr.length} 台设备`, 'log-rx');
+      render();
+    }
+  }).catch(e => alert('JSON 解析失败：' + e.message));
+  ev.target.value = '';
+}
+function exportCurrentFlipperIr() {
+  const dev = getActiveDevice();
+  if (!dev) return;
+  const recorded = dev.buttons.filter(b => b.rawUs && b.rawUs.length > 0);
+  if (recorded.length === 0) {
+    state.statusBanner = `「${dev.name}」还没有已录按键，无法导出`;
+    render();
+    return;
+  }
+  let out = 'Filetype: IR signals file\nVersion: 1\n';
+  recorded.forEach(b => {
+    out += `#\nname: ${b.name}\ntype: raw\nfrequency: ${b.freqHz || 38000}\nduty_cycle: 0.330000\ndata: ${b.rawUs.join(' ')}\n`;
+  });
+  downloadBlob(new Blob([out], { type: 'text/plain' }), `${dev.name}.ir`);
+  state.statusBanner = `已导出「${dev.name}.ir」共 ${recorded.length} 个按键`;
+  addLog(`已导出 Flipper .ir 码库：${dev.name}.ir (${recorded.length}键)`, 'log-sys');
+  render();
+}
+function importFlipperIrFile(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  file.text().then(txt => {
+    const blocks = txt.split(/^#/m).slice(1);
+    const btns = [];
+    for (const blk of blocks) {
+      const name = (blk.match(/^name:\s*(.+)$/m) || [])[1]?.trim();
+      const type = (blk.match(/^type:\s*(.+)$/m) || [])[1]?.trim();
+      if (!name || type !== 'raw') continue;
+      const freq = parseInt((blk.match(/^frequency:\s*(\d+)/m) || [])[1] || '38000', 10);
+      const dataStr = (blk.match(/^data:\s*(.+)$/m) || [])[1]?.trim() || '';
+      const rawUs = dataStr.split(/\s+/).map(Number).filter(n => Number.isFinite(n) && n > 0);
+      if (rawUs.length > 0) {
+        const dec = decodeNec(rawUs);
+        btns.push({
+          id: uid(), name, freqHz: freq, rawUs,
+          protocol: dec && !dec.repeat ? dec.protocol : null,
+          addressHex: dec && !dec.repeat ? dec.addressHex : null,
+          commandHex: dec && !dec.repeat ? dec.commandHex : null
+        });
+      }
+    }
+    if (btns.length === 0) {
+      state.statusBanner = '导入失败：未找到有效的 raw 红外按键';
+    } else {
+      const devName = file.name.replace(/\.[^.]+$/, '');
+      const dev = { id: uid(), name: devName, type: 'CUSTOM', buttons: btns };
+      state.devices.push(dev);
+      saveDevices();
+      state.activeDeviceId = dev.id;
+      state.isRecordMode = false;
+      state.statusBanner = `已导入「${devName}」共 ${btns.length} 个按键`;
+      addLog(`导入 Flipper .ir 成功：${devName} (${btns.length}键)`, 'log-rx');
+    }
+    render();
+  });
+  ev.target.value = '';
+}
+function downloadBlob(blob, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function resetDemoData() {
+  state.devices = makeDemoDevices();
+  state.activeDeviceId = null;
+  state.usbConnected = false;
+  state.armedButtonId = null;
+  saveDevices();
+  addLog('已重置为演示数据（客厅漫步者音箱 + 卧室电视）', 'log-sys');
+  render();
+}
+
+// ================= 7. UI 渲染 =================
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function render() {
+  const screen = document.getElementById('phoneScreen');
+  const dev = getActiveDevice();
+  screen.className = 'phone-screen ' + (dev ? (state.isRecordMode ? 'record-amber' : 'remote-dark') : '');
+
+  let html = `
+    <div class="status-bar">
+      <span>14:10</span>
+      <span>5G · IR · 🔋98%</span>
+    </div>
+  `;
+
+  if (!dev) {
+    html += `
+      <div class="app-header">
+        <div class="app-title">我的万能遥控器</div>
+        <button class="mini-btn" onclick="document.getElementById('irImportInput').click()">导入 .ir</button>
+      </div>
+      <div class="app-body">
+        <div class="banner info">${esc(state.statusBanner)}</div>
+        ${state.devices.length === 0 ? `
+          <div style="text-align:center;padding:80px 12px;color:#64748b;">
+            <div style="font-size:48px;">🎛️</div>
+            <div style="font-weight:700;color:#0f172a;margin:8px 0;">还没有遥控器设备</div>
+            <div style="font-size:12px;">点右下角「+ 添加设备」快速生成实体遥控器</div>
+          </div>
+        ` : `
+          <div class="device-grid">
+            ${state.devices.map(d => {
+              const meta = getTypeMeta(d.type);
+              const rec = d.buttons.filter(b => b.rawUs && b.rawUs.length > 0).length;
+              const pct = Math.round((rec / Math.max(1, d.buttons.length)) * 100);
+              return `
+                <div class="device-card" onclick="openDevice('${d.id}')">
+                  <div class="device-card-top">
+                    <span style="font-size:26px;">${meta.badge}</span>
+                    <button class="del-chip" onclick="event.stopPropagation(); openModal('delDevice', '${d.id}')">删除</button>
+                  </div>
+                  <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.name)}</div>
+                  <div style="font-size:11px;color:${rec > 0 ? '#0f766e' : '#64748b'};margin-top:3px;">${meta.label} · 已录 ${rec}/${d.buttons.length} 键</div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+        <button class="fab" onclick="openModal('addDevice')">+ 添加设备</button>
+      </div>
+    `;
+  } else {
+    const meta = getTypeMeta(dev.type);
+    const recCount = dev.buttons.filter(b => b.rawUs && b.rawUs.length > 0).length;
+    const layout = buildRemoteLayout(dev.buttons);
+    const bannerClass = state.isRecordMode ? (state.armedButtonId ? 'armed' : 'amber') : 'dark';
+    const ledClass = state.txLedLit ? 'tx' : (state.isRecordMode ? (state.usbConnected ? 'rx-online' : 'rx-wait') : '');
+
+    html += `
+      <div class="app-header" style="background:${state.isRecordMode ? '#fef3c7' : '#0f172a'}; color:${state.isRecordMode ? '#78350f' : '#f8fafc'};">
+        <button class="btn btn-ghost" style="padding:5px 9px;background:transparent;color:inherit;" onclick="goBack()">← 返回</button>
+        <div style="flex:1;min-width:0;">
+          <div class="app-title">${meta.badge} ${esc(dev.name)}</div>
+          <div class="app-subtitle">${state.isRecordMode ? '🔧 录码编辑模式 · 点按键录码 · 点⚙编辑' : `📡 遥控模式 · 已录 ${recCount}/${dev.buttons.length} 键`}</div>
+        </div>
+      </div>
+      <div style="padding:4px 14px 6px;background:${state.isRecordMode ? '#fffbeb' : '#0f172a'};flex-shrink:0;">
+        <div class="mode-switch ${state.isRecordMode ? 'record' : 'remote'}" style="margin-bottom:0;">
+          <button class="mode-btn ${!state.isRecordMode ? 'active-remote' : 'inactive-remote'}" onclick="setMode(false)">📡 遥控模式</button>
+          <button class="mode-btn ${state.isRecordMode ? 'active-record' : 'inactive-record'}" onclick="setMode(true)">🔧 录码编辑</button>
+        </div>
+      </div>
+      <div class="app-body">
+        <div class="banner ${bannerClass}">${esc(state.statusBanner)}</div>
+
+        ${state.isRecordMode ? `
+          <div class="record-toolbar">
+            <button class="usb-btn ${state.usbConnected ? 'connected' : 'disconnected'}" onclick="toggleSimUsb()">
+              ${state.usbConnected ? `● 已连学习头（收 ${state.rxFrameCount} 帧 · 点此断开）` : '○ 连接 USB-C 学习头（模拟/串口）'}
+            </button>
+            <div class="toolbar-row">
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" ${state.autoAdvance ? 'checked' : ''} onchange="state.autoAdvance=this.checked;render()" />
+                录完自动跳下一键
+              </label>
+              <span style="color:#0f766e;font-weight:600;">已录 ${recCount} / ${dev.buttons.length} 键</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+              <button class="mini-btn" onclick="openModal('addBtn')">+ 新增按键</button>
+              <button class="mini-btn" onclick="openModal('renameDev')">设备改名</button>
+              <button class="mini-btn" onclick="exportCurrentFlipperIr()">导出 .ir</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="remote-body ${state.isRecordMode ? 'record-border' : ''}">
+          <div class="ir-led-row">
+            <span class="ir-led-dot ${ledClass}"></span>
+            <span>${state.isRecordMode ? 'LEARNING MODE' : 'IR REMOTE'}</span>
+          </div>
+
+          ${(layout.power || layout.topRight) ? `
+            <div class="top-circles">
+              ${layout.power ? renderCircleKey(layout.power, true) : '<div style="width:62px;"></div>'}
+              ${layout.topRight ? renderCircleKey(layout.topRight, false) : '<div style="width:62px;"></div>'}
+            </div>
+          ` : ''}
+
+          ${layout.rockers.length ? `
+            <div class="rockers-row">
+              ${layout.rockers.map(r => renderRocker(r)).join('')}
+            </div>
+          ` : ''}
+
+          ${layout.mediaRow.length ? `
+            <div class="media-bar">
+              ${layout.mediaRow.map(b => renderMediaPill(b)).join('')}
+            </div>
+          ` : ''}
+
+          ${layout.gridButtons.length ? `
+            <div class="keys-grid">
+              ${layout.gridButtons.map(b => renderGridKey(b)).join('')}
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  if (state.modal) {
+    html += renderModal(state.modal);
+  }
+  screen.innerHTML = html;
+}
+
+function renderCircleKey(btn, isPower) {
+  const rec = btn.rawUs && btn.rawUs.length > 0;
+  const armed = state.armedButtonId === btn.id;
+  const cls = `circle-key ${isPower ? 'power' : ''} ${rec ? 'recorded' : 'unrecorded'} ${armed ? 'armed' : ''} ${state.isRecordMode && rec ? 'rec-ok' : ''}`;
+  const clickFn = state.isRecordMode ? `selectForRecording('${btn.id}')` : `fireButton('${btn.id}')`;
+  return `
+    <div class="circle-wrap">
+      <button class="${cls}" onclick="${clickFn}">${iconForButton(btn.name)}</button>
+      ${state.isRecordMode ? `<button class="gear-btn" style="top:-2px;right:-2px;" onclick="event.stopPropagation();openModal('editBtn','${btn.id}')">⚙</button>` : ''}
+      <span class="key-caption ${armed ? 'armed' : ''}">${armed ? '等待按遥控器' : esc(btn.name)}</span>
+    </div>
+  `;
+}
+
+function renderRocker(r) {
+  const renderHalf = (btn, sym) => {
+    const rec = btn.rawUs && btn.rawUs.length > 0;
+    const armed = state.armedButtonId === btn.id;
+    const cls = `rocker-half ${rec ? '' : 'unrecorded'} ${armed ? 'armed' : ''}`;
+    const events = state.isRecordMode
+      ? `onclick="selectForRecording('${btn.id}')"`
+      : `onmousedown="startRockerRepeat('${btn.id}')" onmouseup="stopRockerRepeat()" onmouseleave="stopRockerRepeat()"`;
+    return `
+      <button class="${cls}" ${events} style="flex-direction:column;gap:2px;">
+        <span>${armed ? '录入中' : sym}</span>
+        ${state.isRecordMode && !armed ? `<span style="width:6px;height:6px;border-radius:50%;background:${rec ? '#22c55e' : '#64748b'};display:inline-block;"></span>` : ''}
+      </button>
+    `;
+  };
+  return `
+    <div class="rocker">
+      ${renderHalf(r.plusButton, '+')}
+      <div class="rocker-label">${esc(r.label)}</div>
+      ${renderHalf(r.minusButton, '−')}
+    </div>
+  `;
+}
+
+function renderMediaPill(btn) {
+  const rec = btn.rawUs && btn.rawUs.length > 0;
+  const armed = state.armedButtonId === btn.id;
+  const cls = `media-pill ${rec ? '' : 'unrecorded'} ${armed ? 'armed' : ''}`;
+  const clickFn = state.isRecordMode ? `selectForRecording('${btn.id}')` : `fireButton('${btn.id}')`;
+  return `
+    <button class="${cls}" onclick="${clickFn}">
+      <span style="font-size:15px;">${iconForButton(btn.name)}</span>
+      <span>${armed ? '按遥控器' : esc(btn.name)}</span>
+    </button>
+  `;
+}
+
+function renderGridKey(btn) {
+  const rec = btn.rawUs && btn.rawUs.length > 0;
+  const armed = state.armedButtonId === btn.id;
+  const cls = `grid-key ${rec ? '' : 'unrecorded'} ${armed ? 'armed' : ''} ${state.isRecordMode && rec ? 'rec-ok' : ''}`;
+  const clickFn = state.isRecordMode ? `selectForRecording('${btn.id}')` : `fireButton('${btn.id}')`;
+  const sub = armed ? '等待录入...' : (rec ? (btn.protocol || '已录') : '待录');
+  return `
+    <div class="${cls}" onclick="${clickFn}">
+      ${state.isRecordMode ? `<button class="gear-btn" onclick="event.stopPropagation();openModal('editBtn','${btn.id}')">⚙</button>` : ''}
+      <span class="k-icon">${iconForButton(btn.name)}</span>
+      <span class="k-name">${esc(btn.name)}</span>
+      ${state.isRecordMode ? `<span class="k-sub" style="color:${armed ? '#92400e' : (rec ? '#4ade80' : '#64748b')}">${sub}</span>` : ''}
+    </div>
+  `;
+}
+
+// ================= 8. 弹窗与二次确认 =================
+let selectedAddType = 'SPEAKER';
+
+function openModal(type, payload = null) {
+  if (type === 'addDevice') selectedAddType = 'SPEAKER';
+  state.modal = { type, payload };
+  render();
+}
+function closeModal() {
+  state.modal = null;
+  render();
+}
+
+function renderModal(m) {
+  if (m.type === 'delDevice') {
+    const dev = state.devices.find(d => d.id === m.payload);
+    if (!dev) return '';
+    const rec = dev.buttons.filter(b => b.rawUs && b.rawUs.length > 0).length;
+    return `
+      <div class="modal-mask" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+          <h3>确认删除设备？</h3>
+          <p>${rec > 0 ? `确定删除「${esc(dev.name)}」吗？\n该设备已录制的 ${rec} 个红外按键将被永久清除，无法恢复。` : `确定删除「${esc(dev.name)}」吗？`}</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-danger" onclick="confirmDeleteDevice('${dev.id}')">确认删除</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'addDevice') {
+    return `
+      <div class="modal-mask" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+          <h3>添加遥控器设备</h3>
+          <div class="type-grid">
+            ${DEVICE_TYPES.map(t => `
+              <div class="type-chip ${selectedAddType === t.key ? 'sel' : ''}" onclick="selectedAddType='${t.key}';render()">
+                ${t.badge} ${t.label}
+              </div>
+            `).join('')}
+          </div>
+          <input id="newDevName" class="modal-input" placeholder="设备名称（如：客厅漫步者音箱）" />
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="confirmAddDevice()">创建并开始录码</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'addBtn') {
+    return `
+      <div class="modal-mask" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+          <h3>新增自定义按键</h3>
+          <input id="newBtnName" class="modal-input" placeholder="按键名称（如：同轴 / 夜间模式）" />
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="confirmAddBtn()">添加</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'renameDev') {
+    const dev = getActiveDevice();
+    return `
+      <div class="modal-mask" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+          <h3>重命名设备</h3>
+          <input id="renameDevInput" class="modal-input" value="${esc(dev.name)}" />
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="confirmRenameDev()">保存</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'editBtn') {
+    const dev = getActiveDevice();
+    const btn = dev?.buttons.find(b => b.id === m.payload);
+    if (!btn) return '';
+    const rec = btn.rawUs && btn.rawUs.length > 0;
+    return `
+      <div class="modal-mask" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+          <h3>编辑按键「${esc(btn.name)}」</h3>
+          <input id="editBtnName" class="modal-input" value="${esc(btn.name)}" />
+          <p style="font-size:12px;">状态：${rec ? `已录码（${btn.protocol || 'Raw'} · ${btn.rawUs.length}段）` : '待录码'}</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            ${rec ? `<button class="btn btn-ghost" style="flex:1;" onclick="clearBtnCode('${btn.id}')">清空红外码</button>` : ''}
+            <button class="btn btn-danger" style="flex:1;" onclick="openModal('delBtn','${btn.id}')">删除按键</button>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-primary" onclick="confirmRenameBtn('${btn.id}')">保存名称</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  if (m.type === 'delBtn') {
+    const dev = getActiveDevice();
+    const btn = dev?.buttons.find(b => b.id === m.payload);
+    if (!btn) return '';
+    const rec = btn.rawUs && btn.rawUs.length > 0;
+    return `
+      <div class="modal-mask" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+          <h3>确认删除按键？</h3>
+          <p>${rec ? `确定删除按键「${esc(btn.name)}」吗？\n已录制的红外波形也将一并删除，无法恢复。` : `确定删除按键「${esc(btn.name)}」吗？`}</p>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" onclick="closeModal()">取消</button>
+            <button class="btn btn-danger" onclick="confirmDeleteBtn('${btn.id}')">确认删除</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  return '';
+}
+
+function confirmDeleteDevice(id) {
+  const dev = state.devices.find(d => d.id === id);
+  state.devices = state.devices.filter(d => d.id !== id);
+  saveDevices();
+  state.statusBanner = `已删除设备「${dev?.name || ''}」`;
+  addLog(`已删除设备：${dev?.name}`, 'log-warn');
+  closeModal();
+}
+function confirmAddDevice() {
+  const meta = getTypeMeta(selectedAddType);
+  const rawName = (document.getElementById('newDevName')?.value || '').trim();
+  const newDev = {
+    id: uid(),
+    name: rawName || meta.label,
+    type: meta.key,
+    buttons: meta.preset.map(name => ({ id: uid(), name, freqHz: 38000, rawUs: [] }))
+  };
+  state.devices.push(newDev);
+  saveDevices();
+  state.modal = null;
+  openDevice(newDev.id);
+  addLog(`已创建设备：${newDev.name} (${meta.label})`, 'log-sys');
+}
+function confirmAddBtn() {
+  const dev = getActiveDevice();
+  const name = (document.getElementById('newBtnName')?.value || '').trim();
+  if (!dev || !name) return;
+  const newBtn = { id: uid(), name, freqHz: 38000, rawUs: [] };
+  dev.buttons.push(newBtn);
+  saveDevices();
+  if (state.usbConnected) {
+    state.armedButtonId = newBtn.id;
+    state.autoAdvanceCooldownUntilMs = 0;
+    state.statusBanner = `已添加「${name}」并自动选中，直接按遥控器即可录码`;
+  }
+  closeModal();
+}
+function confirmRenameDev() {
+  const dev = getActiveDevice();
+  const name = (document.getElementById('renameDevInput')?.value || '').trim();
+  if (!dev || !name) return;
+  dev.name = name;
+  saveDevices();
+  state.statusBanner = `设备已重命名为「${name}」`;
+  closeModal();
+}
+function confirmRenameBtn(id) {
+  const dev = getActiveDevice();
+  const name = (document.getElementById('editBtnName')?.value || '').trim();
+  const btn = dev?.buttons.find(b => b.id === id);
+  if (!btn || !name) return;
+  btn.name = name;
+  saveDevices();
+  state.statusBanner = `已保存按键名称「${name}」`;
+  closeModal();
+}
+function clearBtnCode(id) {
+  const dev = getActiveDevice();
+  const btn = dev?.buttons.find(b => b.id === id);
+  if (!btn) return;
+  btn.rawUs = [];
+  btn.protocol = null;
+  btn.addressHex = null;
+  btn.commandHex = null;
+  saveDevices();
+  state.statusBanner = `已清空「${btn.name}」的红外码，可重新录入`;
+  closeModal();
+}
+function confirmDeleteBtn(id) {
+  const dev = getActiveDevice();
+  const btn = dev?.buttons.find(b => b.id === id);
+  if (!dev || !btn) return;
+  if (state.armedButtonId === id) state.armedButtonId = null;
+  dev.buttons = dev.buttons.filter(b => b.id !== id);
+  saveDevices();
+  state.statusBanner = `已删除按键「${btn.name}」`;
+  addLog(`已删除按键：${btn.name}`, 'log-warn');
+  closeModal();
+}
+
+// 初始化
+addLog('电脑端仿真调试台已启动 · 支持零硬件虚拟信号与 Chrome Web Serial 直连 ESP32-C3', 'log-sys');
+render();
+</script>
+</body>
+</html>
