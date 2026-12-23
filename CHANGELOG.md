@@ -1,5 +1,25 @@
 # Changelog
 
+## [v0.3.1] - 2026-12-23
+
+### Changed & Added
+- **拍照 / 选图识键全面升级为「真离线 OCR + AI 1:1 原印字复刻」**（`OcrButtonPostProcessor.kt` + `RemotePhotoRecognizer.kt` + `MainActivity.kt`）：
+  - 彻底移除旧版“看像素颜色套死模板、误塞方向键”的离线假识别逻辑；
+  - 接入 **Google ML Kit Bundled 端侧中英文离线 OCR**（`text-recognition-chinese:16.0.1`，模型随 APK 打包、免 GMS、国行小米 15 纯离线直出），真实提取遥控器上的 `POWER / MUTE / BT / OPT / COAX / AUX / VOL+ / BASS+ / LINE IN` 等原始印字，按实体从上到下、从左到右物理排布，中文单字无缝拼接、英文词间保留空格，**严禁凭空脑补方向键或不存在按键**；
+  - 拍照入口从 `TakePicturePreview` 微型缩略图升级为 `TakePicture + FileProvider` 高清原图，解码升级为 Android 原生 `ImageDecoder`（自动扶正 EXIF 竖拍旋转 + ≤1600px 等比清晰降采样）；
+  - 识别预览弹窗顶部新增**遥控器原图缩略对照**，下方新增「**快捷补纯图标键**」芯片区（一键追加无字图标键如电源/静音/音量±/播放暂停）；
+  - 在线 AI 视觉识图 Prompt 重写为**严格 1:1 原印字复刻、零脑补**，并提供「1:1 保留原印字（不自动翻译）」独立开关。
+- **电脑端 Web 仿真调试台升级**（`simulator/index.html`）：
+  - 新增「📚 离线品牌码库 & `.ir` 导出」标签页（同步 6 大品牌 80 个标准 NEC/NECext 按键，一键导出兼容 Android App 的 Flipper `.ir` 文件或直接导入仿真手机）；
+  - 新增「⚡ 跨设备场景宏编排器」标签页（支持多步编排、模拟演练进度条与停止、一键导出 `schemaVersion: 1` 整机备份 JSON 直接导入手机 App）；
+  - 全面加固导入 JSON 校验与 XSS 转义防线。
+- **公开仓文档同步**（`README.md` + `android-app/docs/ue/README.md`）：同步补全 `v0.3.0 / v0.3.1` 全部功能说明与上手指南。
+
+### Verified
+- 纯 JVM JUnit 单测 **25/25 PASS**（含 5 条新增 OCR 物理排序/中英拼接/零方向键测试）；
+- Android 17 模拟器（`Xiaomi15_Sim`）无窗实测真走相册选图 → ML Kit 离线 OCR 识别模拟音箱遥控器，真实抠出全部原印字且零方向键、`logcat` 零崩溃；
+- Web 调试台无头 Chrome CDP 1440×900 / 390×844 双视口渲染与安全边界断言全部通过（0 consoleError / 0 pageError）。
+
 ## [v0.3.0] - 2026-12-23
 
 ### Added

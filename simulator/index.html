@@ -65,6 +65,13 @@
     @media (max-width: 980px) {
       .workspace { grid-template-columns: 1fr; }
     }
+    @media (max-width: 600px) {
+      .topbar { padding: 10px 12px; flex-wrap: wrap; gap: 8px; }
+      .topbar h1 { font-size: 14px; flex-wrap: wrap; gap: 6px; }
+      .workspace { padding: 12px; gap: 14px; }
+      .phone-bezel { width: 100%; max-width: 366px; height: 720px; border-radius: 36px; padding: 10px; }
+      .phone-screen { border-radius: 28px; }
+    }
 
     /* ================= 左侧：1:1 小米 15 手机真机框 ================= */
     .phone-stage {
@@ -631,15 +638,274 @@
       cursor: pointer;
     }
     .type-chip.sel { background: #dbeafe; border-color: #1d4ed8; font-weight: 700; color: #1e3a8a; }
+
+    /* ================= 右侧多标签页与新增面板（离线码库 / 场景宏） ================= */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tab-btn:hover { color: #e2e8f0; background: rgba(30, 41, 59, 0.7); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      border-color: rgba(147, 197, 253, 0.35);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    .tab-panel { display: none; flex-direction: column; gap: 16px; flex: 1; }
+    .tab-panel.active { display: flex; }
+
+    /* 离线品牌码库 */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .catalog-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .catalog-item:hover { border-color: #60a5fa; background: #243247; }
+    .catalog-item.active {
+      border-color: #3b82f6;
+      background: rgba(37, 99, 235, 0.18);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+    }
+    .catalog-item-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+    .catalog-item-meta { font-size: 11px; color: #94a3b8; display: flex; justify-content: space-between; gap: 6px; }
+    .proto-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.25);
+      color: #5eead4;
+      border: 1px solid rgba(45, 212, 191, 0.35);
+    }
+    .catalog-keys-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .catalog-key-chip {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .catalog-key-chip:hover { border-color: #60a5fa; background: #1e293b; }
+    .catalog-key-chip.quick { border-color: rgba(245, 158, 11, 0.55); }
+    .catalog-key-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+    .catalog-key-hex { font-family: Consolas, monospace; font-size: 11px; color: #93c5fd; }
+
+    /* 场景宏编排器 */
+    .macro-list-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .macro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .macro-pill.active {
+      background: rgba(37, 99, 235, 0.25);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .tab-btn { font-size: 11px; padding: 8px 4px; }
+    }
+    .field-label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 5px; font-weight: 600; }
+    .dark-input, .dark-select {
+      width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .badge-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge-opt {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      font-size: 17px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .badge-opt.active { border-color: #60a5fa; background: rgba(37, 99, 235, 0.28); }
+    .step-adder {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .step-adder-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .step-adder-row { grid-template-columns: 1fr; }
+    }
+    .delay-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .delay-chip {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .delay-chip.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .macro-steps-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .macro-step-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 9px 11px;
+      flex-wrap: wrap;
+    }
+    .macro-step-row.running {
+      border-color: #22c55e;
+      background: rgba(22, 163, 74, 0.14);
+    }
+    .macro-step-row.missing { border-color: rgba(239, 68, 68, 0.55); }
+    .step-idx {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-ops { display: flex; gap: 4px; }
+    .step-op-btn {
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .step-op-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .macro-progress-wrap {
+      background: #0f172a;
+      border: 1px solid #1e3a8a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .macro-progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .macro-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb 0%, #22c55e 100%);
+      transition: width 0.2s ease;
+    }
+    .json-preview {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 10px;
+    }
   </style>
 </head>
 <body>
   <div class="topbar">
     <h1>
       <span>📡 小米 15 万能红外遥控器 · 电脑端仿真调试台</span>
-      <span class="badge">1:1 复刻新版 APK 逻辑</span>
+      <span class="badge">v0.3 · 1:1 复刻 APK + 离线码库 + 场景宏</span>
     </h1>
-    <div style="display:flex; gap:8px; align-items:center;">
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="exportFullBackupJson()" style="background:#1e3a8a;color:#dbeafe;">⬇ 导出整机备份 JSON</button>
       <button class="btn btn-ghost" onclick="exportBackupJson()" style="background:#1e293b;color:#e2e8f0;">导出 ir_devices_v2.json</button>
       <button class="btn btn-ghost" onclick="document.getElementById('jsonImportInput').click()" style="background:#1e293b;color:#e2e8f0;">导入 JSON</button>
       <button class="btn btn-danger" onclick="resetDemoData()" style="padding:7px 12px;">重置演示数据</button>
@@ -660,8 +926,16 @@
       </p>
     </div>
 
-    <!-- 右侧：电脑调试控制台 -->
+    <!-- 右侧：电脑调试控制台（三标签页：硬件信号调试 / 离线品牌码库 / 跨设备场景宏） -->
     <div class="debug-col">
+      <div class="tab-bar" role="tablist">
+        <button id="tabBtnDebug" class="tab-btn active" role="tab" aria-selected="true" onclick="switchRightTab('debug')">🔌 硬件与信号调试</button>
+        <button id="tabBtnCatalog" class="tab-btn" role="tab" aria-selected="false" onclick="switchRightTab('catalog')">📚 离线品牌码库 &amp; .ir 导出</button>
+        <button id="tabBtnMacros" class="tab-btn" role="tab" aria-selected="false" onclick="switchRightTab('macros')">⚡ 跨设备场景宏编排器</button>
+      </div>
+
+      <!-- 标签页 1：原有硬件直连 + 虚拟注入 + 实时日志 -->
+      <div id="tabPanelDebug" class="tab-panel active">
       <!-- 1. 真硬件直连（Chrome Web Serial） -->
       <div class="card">
         <h2>
@@ -727,6 +1001,17 @@
           <button class="btn btn-ghost" style="background:#1e293b;color:#cbd5e1;padding:4px 10px;font-size:11px;" onclick="clearLogs()">清空日志</button>
         </h2>
         <div id="logBox" class="log-box"></div>
+      </div>
+      </div>
+
+      <!-- 标签页 2：离线品牌码库 & .ir 导出 -->
+      <div id="tabPanelCatalog" class="tab-panel">
+        <div class="card" id="catalogPanelRoot"></div>
+      </div>
+
+      <!-- 标签页 3：跨设备场景宏编排器 -->
+      <div id="tabPanelMacros" class="tab-panel">
+        <div class="card" id="macroPanelRoot"></div>
       </div>
     </div>
   </div>
@@ -865,8 +1150,174 @@ function decodeNec(rawUs) {
   return { repeat: false, protocol, addressHex, commandHex, label: `${protocol} · Addr ${addressHex} · Cmd ${commandHex}` };
 }
 
+// ================= 2.5 离线品牌码库（与 Android OfflineIrCatalog.kt 1:1 同步） =================
+const OFFLINE_IR_CATALOG = [
+  {
+    id: 'lg_oled_tv',
+    name: 'LG OLED / webOS 电视',
+    brand: 'LG',
+    type: 'TV',
+    address: 0x04,
+    extended: false,
+    description: '标准 NEC (0x0004) · 覆盖电源/音量/频道/方向导航/媒体核心键',
+    keys: [
+      { name: '电源', command: 0x08, isQuickTest: true },
+      { name: '静音', command: 0x09, isQuickTest: true },
+      { name: '音量+', command: 0x02, isQuickTest: true },
+      { name: '音量-', command: 0x03 },
+      { name: '频道+', command: 0x00 },
+      { name: '频道-', command: 0x01 },
+      { name: '主页', command: 0x7C },
+      { name: '信号源', command: 0x0B },
+      { name: '方向上', command: 0x40 },
+      { name: '方向下', command: 0x41 },
+      { name: '方向左', command: 0x07 },
+      { name: '方向右', command: 0x06 },
+      { name: '确认', command: 0x44 },
+      { name: '返回', command: 0x28 },
+      { name: '设置', command: 0x43 },
+      { name: '播放', command: 0xB0 },
+      { name: '暂停', command: 0xBA }
+    ]
+  },
+  {
+    id: 'hisense_tv',
+    name: '海信 Hisense 电视',
+    brand: '海信',
+    type: 'TV',
+    address: 0x00BF,
+    extended: true,
+    description: 'NECext (0x00BF) · 海信主流智能电视通用红外码',
+    keys: [
+      { name: '电源', command: 0x0D, isQuickTest: true },
+      { name: '静音', command: 0x0E, isQuickTest: true },
+      { name: '音量+', command: 0x44, isQuickTest: true },
+      { name: '音量-', command: 0x43 },
+      { name: '频道+', command: 0x4A },
+      { name: '频道-', command: 0x4B },
+      { name: '信号源', command: 0x12 },
+      { name: '主页', command: 0x4E },
+      { name: '方向上', command: 0x16 },
+      { name: '方向下', command: 0x17 },
+      { name: '方向左', command: 0x19 },
+      { name: '方向右', command: 0x18 },
+      { name: '确认', command: 0x15 },
+      { name: '返回', command: 0x48 },
+      { name: '菜单', command: 0x14 }
+    ]
+  },
+  {
+    id: 'skyworth_tv',
+    name: '创维 Skyworth 电视',
+    brand: '创维',
+    type: 'TV',
+    address: 0x0E0E,
+    extended: true,
+    description: 'NECext (0x0E0E) · 创维 / 酷开电视通用红外码',
+    keys: [
+      { name: '电源', command: 0x0C, isQuickTest: true },
+      { name: '静音', command: 0x0D, isQuickTest: true },
+      { name: '音量+', command: 0x14, isQuickTest: true },
+      { name: '音量-', command: 0x15 },
+      { name: '频道+', command: 0x12 },
+      { name: '频道-', command: 0x13 },
+      { name: '信号源', command: 0x04 },
+      { name: '主页', command: 0x70 },
+      { name: '方向上', command: 0x42 },
+      { name: '方向下', command: 0x43 },
+      { name: '方向左', command: 0x44 },
+      { name: '方向右', command: 0x45 },
+      { name: '确认', command: 0x46 },
+      { name: '返回', command: 0x47 },
+      { name: '菜单', command: 0x48 }
+    ]
+  },
+  {
+    id: 'tcl_tv',
+    name: 'TCL 电视',
+    brand: 'TCL',
+    type: 'TV',
+    address: 0x00F0,
+    extended: true,
+    description: 'NECext (0x00F0) · TCL / 雷鸟电视常用红外码',
+    keys: [
+      { name: '电源', command: 0x2A, isQuickTest: true },
+      { name: '静音', command: 0x0F, isQuickTest: true },
+      { name: '音量+', command: 0x2F, isQuickTest: true },
+      { name: '音量-', command: 0x30 },
+      { name: '频道+', command: 0x2D },
+      { name: '频道-', command: 0x2E },
+      { name: '信号源', command: 0x1C },
+      { name: '主页', command: 0x55 },
+      { name: '方向上', command: 0xA6 },
+      { name: '方向下', command: 0xA7 },
+      { name: '方向左', command: 0xA9 },
+      { name: '方向右', command: 0xA8 },
+      { name: '确认', command: 0x0B },
+      { name: '返回', command: 0x1B },
+      { name: '菜单', command: 0x14 }
+    ]
+  },
+  {
+    id: 'xiaomi_tv_box',
+    name: '小米电视 / 小米盒子',
+    brand: '小米',
+    type: 'TV',
+    address: 0x047B,
+    extended: true,
+    description: 'NECext (0x047B) · 小米红外遥控电视与盒子通用码',
+    keys: [
+      { name: '电源', command: 0x0D, isQuickTest: true },
+      { name: '静音', command: 0x10, isQuickTest: true },
+      { name: '音量+', command: 0x14, isQuickTest: true },
+      { name: '音量-', command: 0x15 },
+      { name: '主页', command: 0x12 },
+      { name: '方向上', command: 0x04 },
+      { name: '方向下', command: 0x05 },
+      { name: '方向左', command: 0x06 },
+      { name: '方向右', command: 0x07 },
+      { name: '确认', command: 0x08 },
+      { name: '返回', command: 0x09 },
+      { name: '菜单', command: 0x0A }
+    ]
+  },
+  {
+    id: 'midea_fan',
+    name: '美的 / 通用落地扇',
+    brand: '美的',
+    type: 'FAN',
+    address: 0x80,
+    extended: false,
+    description: '标准 NEC (0x0080) · 开关/风速/摇头/定时/模式',
+    keys: [
+      { name: '开关', command: 0x01, isQuickTest: true },
+      { name: '风速', command: 0x02, isQuickTest: true },
+      { name: '摇头', command: 0x04, isQuickTest: true },
+      { name: '定时', command: 0x08 },
+      { name: '模式', command: 0x10 },
+      { name: '睡眠', command: 0x12 }
+    ]
+  }
+];
+
+const MACRO_BADGES = ['⚡', '🎬', '🌙', '☀️', '🎵', '❄️'];
+const MACRO_DELAY_PRESETS = [300, 500, 1000, 2000, 3000, 5000];
+
+function hex4(n) { return '0x' + (n & 0xffff).toString(16).toUpperCase().padStart(4, '0'); }
+function hex2(n) { return '0x' + (n & 0xff).toString(16).toUpperCase().padStart(2, '0'); }
+function clampDelayMs(ms) {
+  const n = Math.round(Number(ms));
+  if (!Number.isFinite(n)) return 500;
+  return Math.max(0, Math.min(10000, n));
+}
+function formatDelayLabel(ms) {
+  const v = clampDelayMs(ms);
+  return v >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}s` : `${v}ms`;
+}
+
 // ================= 3. 状态存储与演示数据 =================
 const STORAGE_KEY = 'xiaomi15u_ir_sim_devices_v2';
+const MACROS_STORAGE_KEY = 'xiaomi15u_ir_sim_macros_v1';
 
 function makeDemoDevices() {
   const spk = getTypeMeta('SPEAKER');
@@ -897,8 +1348,45 @@ function makeDemoDevices() {
   ];
 }
 
+function makeDemoMacros(devices) {
+  const spk = devices.find(d => d.id === 'demo_speaker') || devices[0];
+  if (!spk || !spk.buttons || spk.buttons.length === 0) return [];
+  const pwr = spk.buttons[0];
+  const volUp = spk.buttons.find(b => b.name === '音量+') || spk.buttons[Math.min(2, spk.buttons.length - 1)];
+  return [
+    {
+      id: 'demo_macro_movie',
+      name: '一键观影',
+      iconBadge: '🎬',
+      steps: [
+        {
+          id: 'step_demo_1',
+          deviceId: spk.id,
+          buttonId: pwr.id,
+          delayAfterMs: 800,
+          deviceName: spk.name,
+          buttonName: pwr.name
+        },
+        {
+          id: 'step_demo_2',
+          deviceId: spk.id,
+          buttonId: volUp.id,
+          delayAfterMs: 300,
+          deviceName: spk.name,
+          buttonName: volUp.name
+        }
+      ]
+    }
+  ];
+}
+
+const initialDevices = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || makeDemoDevices();
+const storedMacros = JSON.parse(localStorage.getItem(MACROS_STORAGE_KEY) || 'null');
+const initialMacros = Array.isArray(storedMacros) ? storedMacros : makeDemoMacros(initialDevices);
+
 let state = {
-  devices: JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || makeDemoDevices(),
+  devices: initialDevices,
+  macros: initialMacros,
   activeDeviceId: null,
   statusBanner: '红外发射器就绪 · 选择设备即可遥控（电脑仿真模式）',
   isRecordMode: false,
@@ -908,7 +1396,22 @@ let state = {
   autoAdvanceCooldownUntilMs: 0,
   rxFrameCount: 0,
   txLedLit: false,
-  modal: null // { type: 'addDevice' | 'delDevice' | 'addBtn' | 'renameDev' | 'editBtn' | 'delBtn', payload }
+  modal: null, // { type: 'addDevice' | 'delDevice' | 'addBtn' | 'renameDev' | 'editBtn' | 'delBtn', payload }
+  rightTab: 'debug', // 'debug' | 'catalog' | 'macros'
+  selectedCatalogId: OFFLINE_IR_CATALOG[0].id,
+  selectedMacroId: initialMacros[0]?.id || null,
+  macroDraftDeviceId: initialDevices[0]?.id || '',
+  macroDraftButtonId: initialDevices[0]?.buttons[0]?.id || '',
+  macroDraftDelayMs: 500,
+  macroRunner: {
+    running: false,
+    macroId: null,
+    currentIndex: -1,
+    totalSteps: 0,
+    phase: '',
+    token: 0
+  },
+  showBackupPreview: false
 };
 
 let txLedTimer = null;
@@ -917,6 +1420,9 @@ let repeatDelayTimer = null;
 
 function saveDevices() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.devices));
+}
+function saveMacros() {
+  localStorage.setItem(MACROS_STORAGE_KEY, JSON.stringify(state.macros));
 }
 
 function getActiveDevice() {
@@ -1226,25 +1732,166 @@ async function sendSerialCommand(cmd) {
 }
 
 // ================= 6. 导入 / 导出 =================
+function buildFullBackupPayload() {
+  const devices = state.devices.map(d => ({
+    id: d.id,
+    name: d.name,
+    type: d.type || 'CUSTOM',
+    buttons: (d.buttons || []).map(b => {
+      const btn = {
+        id: b.id,
+        name: b.name,
+        freqHz: Number.isFinite(Number(b.freqHz)) ? Number(b.freqHz) : 38000,
+        rawUs: Array.isArray(b.rawUs) ? b.rawUs.map(v => Math.round(Number(v))) : []
+      };
+      if (b.protocol) btn.protocol = String(b.protocol);
+      if (b.addressHex) btn.addressHex = String(b.addressHex);
+      if (b.commandHex) btn.commandHex = String(b.commandHex);
+      return btn;
+    })
+  }));
+  const macros = state.macros.map(m => ({
+    id: m.id,
+    name: m.name,
+    iconBadge: m.iconBadge || '⚡',
+    steps: (m.steps || []).map(s => ({
+      id: s.id,
+      deviceId: s.deviceId,
+      buttonId: s.buttonId,
+      delayAfterMs: clampDelayMs(s.delayAfterMs),
+      deviceName: s.deviceName || '',
+      buttonName: s.buttonName || ''
+    }))
+  }));
+  return {
+    schemaVersion: 1,
+    exportedAtMs: Date.now(),
+    devices,
+    macros
+  };
+}
+function exportFullBackupJson() {
+  const payload = buildFullBackupPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json' });
+  downloadBlob(blob, 'xiaomi15u_ir_full_backup_v1.json');
+  addLog(`已导出整机备份 JSON (schemaVersion=1 · ${payload.devices.length} 台设备 · ${payload.macros.length} 个场景宏)`, 'log-rx');
+  return payload;
+}
 function exportBackupJson() {
   const blob = new Blob([JSON.stringify(state.devices, null, 2)], { type: 'application/json' });
   downloadBlob(blob, 'ir_devices_v2.json');
   addLog('已导出 ir_devices_v2.json', 'log-sys');
 }
+function normalizeImportedDevices(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const validTypes = new Set(DEVICE_TYPES.map(t => t.key));
+  const out = [];
+  for (const item of rawList) {
+    if (!item || typeof item !== 'object') continue;
+    const id = (typeof item.id === 'string' && item.id.trim()) ? item.id : uid();
+    const name = (typeof item.name === 'string' && item.name.trim()) ? item.name : '未命名设备';
+    const type = (typeof item.type === 'string' && validTypes.has(item.type)) ? item.type : 'CUSTOM';
+    const rawBtns = Array.isArray(item.buttons) ? item.buttons : [];
+    const buttons = [];
+    for (const b of rawBtns) {
+      if (!b || typeof b !== 'object') continue;
+      const bId = (typeof b.id === 'string' && b.id.trim()) ? b.id : uid();
+      const bName = (typeof b.name === 'string' && b.name.trim()) ? b.name : '未命名按键';
+      const freqNum = Math.round(Number(b.freqHz));
+      const freqHz = (Number.isFinite(freqNum) && freqNum > 0) ? freqNum : 38000;
+      const rawUs = Array.isArray(b.rawUs)
+        ? b.rawUs.map(v => Math.round(Number(v))).filter(v => Number.isFinite(v) && v > 0)
+        : [];
+      const btn = { id: bId, name: bName, freqHz, rawUs };
+      if (typeof b.protocol === 'string' && b.protocol.trim()) btn.protocol = b.protocol.trim();
+      if (typeof b.addressHex === 'string' && b.addressHex.trim()) btn.addressHex = b.addressHex.trim();
+      if (typeof b.commandHex === 'string' && b.commandHex.trim()) btn.commandHex = b.commandHex.trim();
+      buttons.push(btn);
+    }
+    out.push({ id, name, type, buttons });
+  }
+  return out;
+}
+
+function normalizeImportedMacros(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const out = [];
+  for (const item of rawList) {
+    if (!item || typeof item !== 'object') continue;
+    const id = (typeof item.id === 'string' && item.id.trim()) ? item.id : uid();
+    const name = (typeof item.name === 'string' && item.name.trim()) ? item.name : '未命名场景宏';
+    const iconBadge = (typeof item.iconBadge === 'string' && item.iconBadge.trim()) ? item.iconBadge.trim() : '⚡';
+    const rawSteps = Array.isArray(item.steps) ? item.steps : [];
+    const steps = [];
+    for (const s of rawSteps) {
+      if (!s || typeof s !== 'object') continue;
+      steps.push({
+        id: (typeof s.id === 'string' && s.id.trim()) ? s.id : uid(),
+        deviceId: typeof s.deviceId === 'string' ? s.deviceId : '',
+        buttonId: typeof s.buttonId === 'string' ? s.buttonId : '',
+        delayAfterMs: clampDelayMs(s.delayAfterMs),
+        deviceName: typeof s.deviceName === 'string' ? s.deviceName : '',
+        buttonName: typeof s.buttonName === 'string' ? s.buttonName : ''
+      });
+    }
+    out.push({ id, name, iconBadge, steps });
+  }
+  return out;
+}
+
+function importBackupText(txt) {
+  const parsed = JSON.parse(txt);
+  if (Array.isArray(parsed)) {
+    stopMacroSimulation(true);
+    state.devices = normalizeImportedDevices(parsed);
+    state.activeDeviceId = null;
+    state.armedButtonId = null;
+    saveDevices();
+    addLog(`已导入设备 JSON，共 ${state.devices.length} 台设备`, 'log-rx');
+    render();
+    return { ok: true, mode: 'devices', devices: state.devices.length };
+  }
+  if (parsed && typeof parsed === 'object' && Array.isArray(parsed.devices)) {
+    const sv = parsed.schemaVersion;
+    if (!Number.isInteger(sv) || sv !== 1) {
+      const msg = (!Number.isInteger(sv))
+        ? '备份文件缺少合法的整数 schemaVersion 字段（仅支持 v1）'
+        : (sv < 1
+          ? `备份文件 schemaVersion 无效（${sv}），仅支持 v1`
+          : `备份文件版本过新（v${sv}），当前调试台仅支持 v1`);
+      return { ok: false, error: msg };
+    }
+    stopMacroSimulation(true);
+    state.devices = normalizeImportedDevices(parsed.devices);
+    state.macros = normalizeImportedMacros(parsed.macros);
+    state.activeDeviceId = null;
+    state.armedButtonId = null;
+    state.selectedMacroId = state.macros[0]?.id || null;
+    saveDevices();
+    saveMacros();
+    addLog(`已导入整机备份 JSON (v1)：${state.devices.length} 台设备，${state.macros.length} 个场景宏`, 'log-rx');
+    render();
+    return { ok: true, mode: 'full', devices: state.devices.length, macros: state.macros.length };
+  }
+  return { ok: false, error: '无法识别的 JSON 格式：需要设备数组或含 devices 字段的整机备份对象' };
+}
+
 function importBackupJson(ev) {
   const file = ev.target.files[0];
   if (!file) return;
   file.text().then(txt => {
-    const arr = JSON.parse(txt);
-    if (Array.isArray(arr)) {
-      state.devices = arr;
-      state.activeDeviceId = null;
-      saveDevices();
-      addLog(`已导入 JSON，共 ${arr.length} 台设备`, 'log-rx');
-      render();
-    }
+    const res = importBackupText(txt);
+    if (!res.ok) alert(res.error);
   }).catch(e => alert('JSON 解析失败：' + e.message));
   ev.target.value = '';
+}
+function buildFlipperIrText(buttons) {
+  let out = 'Filetype: IR signals file\nVersion: 1\n';
+  buttons.forEach(b => {
+    if (!b.rawUs || b.rawUs.length === 0) return;
+    out += `#\nname: ${b.name}\ntype: raw\nfrequency: ${b.freqHz || 38000}\nduty_cycle: 0.330000\ndata: ${b.rawUs.join(' ')}\n`;
+  });
+  return out;
 }
 function exportCurrentFlipperIr() {
   const dev = getActiveDevice();
@@ -1255,10 +1902,7 @@ function exportCurrentFlipperIr() {
     render();
     return;
   }
-  let out = 'Filetype: IR signals file\nVersion: 1\n';
-  recorded.forEach(b => {
-    out += `#\nname: ${b.name}\ntype: raw\nfrequency: ${b.freqHz || 38000}\nduty_cycle: 0.330000\ndata: ${b.rawUs.join(' ')}\n`;
-  });
+  const out = buildFlipperIrText(recorded);
   downloadBlob(new Blob([out], { type: 'text/plain' }), `${dev.name}.ir`);
   state.statusBanner = `已导出「${dev.name}.ir」共 ${recorded.length} 个按键`;
   addLog(`已导出 Flipper .ir 码库：${dev.name}.ir (${recorded.length}键)`, 'log-sys');
@@ -1311,12 +1955,16 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function resetDemoData() {
+  stopMacroSimulation(true);
   state.devices = makeDemoDevices();
+  state.macros = makeDemoMacros(state.devices);
   state.activeDeviceId = null;
   state.usbConnected = false;
   state.armedButtonId = null;
+  state.selectedMacroId = state.macros[0]?.id || null;
   saveDevices();
-  addLog('已重置为演示数据（客厅漫步者音箱 + 卧室电视）', 'log-sys');
+  saveMacros();
+  addLog('已重置为演示数据（客厅漫步者音箱 + 卧室电视 + 演示场景宏）', 'log-sys');
   render();
 }
 
@@ -1358,10 +2006,10 @@ function render() {
               const rec = d.buttons.filter(b => b.rawUs && b.rawUs.length > 0).length;
               const pct = Math.round((rec / Math.max(1, d.buttons.length)) * 100);
               return `
-                <div class="device-card" onclick="openDevice('${d.id}')">
+                <div class="device-card" data-id="${esc(d.id)}" onclick="openDevice(this.dataset.id)">
                   <div class="device-card-top">
                     <span style="font-size:26px;">${meta.badge}</span>
-                    <button class="del-chip" onclick="event.stopPropagation(); openModal('delDevice', '${d.id}')">删除</button>
+                    <button class="del-chip" data-id="${esc(d.id)}" onclick="event.stopPropagation(); openModal('delDevice', this.dataset.id)">删除</button>
                   </div>
                   <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(d.name)}</div>
                   <div style="font-size:11px;color:${rec > 0 ? '#0f766e' : '#64748b'};margin-top:3px;">${meta.label} · 已录 ${rec}/${d.buttons.length} 键</div>
@@ -1457,17 +2105,18 @@ function render() {
     html += renderModal(state.modal);
   }
   screen.innerHTML = html;
+  renderRightPanels();
 }
 
 function renderCircleKey(btn, isPower) {
   const rec = btn.rawUs && btn.rawUs.length > 0;
   const armed = state.armedButtonId === btn.id;
   const cls = `circle-key ${isPower ? 'power' : ''} ${rec ? 'recorded' : 'unrecorded'} ${armed ? 'armed' : ''} ${state.isRecordMode && rec ? 'rec-ok' : ''}`;
-  const clickFn = state.isRecordMode ? `selectForRecording('${btn.id}')` : `fireButton('${btn.id}')`;
+  const clickFn = state.isRecordMode ? 'selectForRecording(this.dataset.id)' : 'fireButton(this.dataset.id)';
   return `
     <div class="circle-wrap">
-      <button class="${cls}" onclick="${clickFn}">${iconForButton(btn.name)}</button>
-      ${state.isRecordMode ? `<button class="gear-btn" style="top:-2px;right:-2px;" onclick="event.stopPropagation();openModal('editBtn','${btn.id}')">⚙</button>` : ''}
+      <button class="${cls}" data-id="${esc(btn.id)}" onclick="${clickFn}">${iconForButton(btn.name)}</button>
+      ${state.isRecordMode ? `<button class="gear-btn" style="top:-2px;right:-2px;" data-id="${esc(btn.id)}" onclick="event.stopPropagation();openModal('editBtn',this.dataset.id)">⚙</button>` : ''}
       <span class="key-caption ${armed ? 'armed' : ''}">${armed ? '等待按遥控器' : esc(btn.name)}</span>
     </div>
   `;
@@ -1479,10 +2128,10 @@ function renderRocker(r) {
     const armed = state.armedButtonId === btn.id;
     const cls = `rocker-half ${rec ? '' : 'unrecorded'} ${armed ? 'armed' : ''}`;
     const events = state.isRecordMode
-      ? `onclick="selectForRecording('${btn.id}')"`
-      : `onmousedown="startRockerRepeat('${btn.id}')" onmouseup="stopRockerRepeat()" onmouseleave="stopRockerRepeat()"`;
+      ? 'onclick="selectForRecording(this.dataset.id)"'
+      : 'onmousedown="startRockerRepeat(this.dataset.id)" onmouseup="stopRockerRepeat()" onmouseleave="stopRockerRepeat()"';
     return `
-      <button class="${cls}" ${events} style="flex-direction:column;gap:2px;">
+      <button class="${cls}" data-id="${esc(btn.id)}" ${events} style="flex-direction:column;gap:2px;">
         <span>${armed ? '录入中' : sym}</span>
         ${state.isRecordMode && !armed ? `<span style="width:6px;height:6px;border-radius:50%;background:${rec ? '#22c55e' : '#64748b'};display:inline-block;"></span>` : ''}
       </button>
@@ -1501,9 +2150,9 @@ function renderMediaPill(btn) {
   const rec = btn.rawUs && btn.rawUs.length > 0;
   const armed = state.armedButtonId === btn.id;
   const cls = `media-pill ${rec ? '' : 'unrecorded'} ${armed ? 'armed' : ''}`;
-  const clickFn = state.isRecordMode ? `selectForRecording('${btn.id}')` : `fireButton('${btn.id}')`;
+  const clickFn = state.isRecordMode ? 'selectForRecording(this.dataset.id)' : 'fireButton(this.dataset.id)';
   return `
-    <button class="${cls}" onclick="${clickFn}">
+    <button class="${cls}" data-id="${esc(btn.id)}" onclick="${clickFn}">
       <span style="font-size:15px;">${iconForButton(btn.name)}</span>
       <span>${armed ? '按遥控器' : esc(btn.name)}</span>
     </button>
@@ -1514,11 +2163,11 @@ function renderGridKey(btn) {
   const rec = btn.rawUs && btn.rawUs.length > 0;
   const armed = state.armedButtonId === btn.id;
   const cls = `grid-key ${rec ? '' : 'unrecorded'} ${armed ? 'armed' : ''} ${state.isRecordMode && rec ? 'rec-ok' : ''}`;
-  const clickFn = state.isRecordMode ? `selectForRecording('${btn.id}')` : `fireButton('${btn.id}')`;
-  const sub = armed ? '等待录入...' : (rec ? (btn.protocol || '已录') : '待录');
+  const clickFn = state.isRecordMode ? 'selectForRecording(this.dataset.id)' : 'fireButton(this.dataset.id)';
+  const sub = armed ? '等待录入...' : (rec ? esc(btn.protocol || '已录') : '待录');
   return `
-    <div class="${cls}" onclick="${clickFn}">
-      ${state.isRecordMode ? `<button class="gear-btn" onclick="event.stopPropagation();openModal('editBtn','${btn.id}')">⚙</button>` : ''}
+    <div class="${cls}" data-id="${esc(btn.id)}" onclick="${clickFn}">
+      ${state.isRecordMode ? `<button class="gear-btn" data-id="${esc(btn.id)}" onclick="event.stopPropagation();openModal('editBtn',this.dataset.id)">⚙</button>` : ''}
       <span class="k-icon">${iconForButton(btn.name)}</span>
       <span class="k-name">${esc(btn.name)}</span>
       ${state.isRecordMode ? `<span class="k-sub" style="color:${armed ? '#92400e' : (rec ? '#4ade80' : '#64748b')}">${sub}</span>` : ''}
@@ -1551,7 +2200,7 @@ function renderModal(m) {
           <p>${rec > 0 ? `确定删除「${esc(dev.name)}」吗？\n该设备已录制的 ${rec} 个红外按键将被永久清除，无法恢复。` : `确定删除「${esc(dev.name)}」吗？`}</p>
           <div class="modal-actions">
             <button class="btn btn-ghost" onclick="closeModal()">取消</button>
-            <button class="btn btn-danger" onclick="confirmDeleteDevice('${dev.id}')">确认删除</button>
+            <button class="btn btn-danger" data-id="${esc(dev.id)}" onclick="confirmDeleteDevice(this.dataset.id)">确认删除</button>
           </div>
         </div>
       </div>
@@ -1617,14 +2266,14 @@ function renderModal(m) {
         <div class="modal-card" onclick="event.stopPropagation()">
           <h3>编辑按键「${esc(btn.name)}」</h3>
           <input id="editBtnName" class="modal-input" value="${esc(btn.name)}" />
-          <p style="font-size:12px;">状态：${rec ? `已录码（${btn.protocol || 'Raw'} · ${btn.rawUs.length}段）` : '待录码'}</p>
+          <p style="font-size:12px;">状态：${rec ? `已录码（${esc(btn.protocol || 'Raw')} · ${btn.rawUs.length}段）` : '待录码'}</p>
           <div style="display:flex;gap:8px;margin-bottom:10px;">
-            ${rec ? `<button class="btn btn-ghost" style="flex:1;" onclick="clearBtnCode('${btn.id}')">清空红外码</button>` : ''}
-            <button class="btn btn-danger" style="flex:1;" onclick="openModal('delBtn','${btn.id}')">删除按键</button>
+            ${rec ? `<button class="btn btn-ghost" style="flex:1;" data-id="${esc(btn.id)}" onclick="clearBtnCode(this.dataset.id)">清空红外码</button>` : ''}
+            <button class="btn btn-danger" style="flex:1;" data-id="${esc(btn.id)}" onclick="openModal('delBtn',this.dataset.id)">删除按键</button>
           </div>
           <div class="modal-actions">
             <button class="btn btn-ghost" onclick="closeModal()">取消</button>
-            <button class="btn btn-primary" onclick="confirmRenameBtn('${btn.id}')">保存名称</button>
+            <button class="btn btn-primary" data-id="${esc(btn.id)}" onclick="confirmRenameBtn(this.dataset.id)">保存名称</button>
           </div>
         </div>
       </div>
@@ -1642,7 +2291,7 @@ function renderModal(m) {
           <p>${rec ? `确定删除按键「${esc(btn.name)}」吗？\n已录制的红外波形也将一并删除，无法恢复。` : `确定删除按键「${esc(btn.name)}」吗？`}</p>
           <div class="modal-actions">
             <button class="btn btn-ghost" onclick="closeModal()">取消</button>
-            <button class="btn btn-danger" onclick="confirmDeleteBtn('${btn.id}')">确认删除</button>
+            <button class="btn btn-danger" data-id="${esc(btn.id)}" onclick="confirmDeleteBtn(this.dataset.id)">确认删除</button>
           </div>
         </div>
       </div>
@@ -1731,8 +2380,558 @@ function confirmDeleteBtn(id) {
   closeModal();
 }
 
+// ================= 9. 右侧标签页切换 & 离线品牌码库面板 =================
+function switchRightTab(tab) {
+  state.rightTab = tab;
+  const map = {
+    debug: ['tabBtnDebug', 'tabPanelDebug'],
+    catalog: ['tabBtnCatalog', 'tabPanelCatalog'],
+    macros: ['tabBtnMacros', 'tabPanelMacros']
+  };
+  Object.entries(map).forEach(([k, [btnId, panelId]]) => {
+    const active = k === tab;
+    const btn = document.getElementById(btnId);
+    const panel = document.getElementById(panelId);
+    if (btn) {
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    }
+    if (panel) panel.classList.toggle('active', active);
+  });
+  renderRightPanels();
+}
+
+function renderRightPanels() {
+  renderCatalogPanel();
+  renderMacroPanel();
+}
+
+function getSelectedCatalog() {
+  return OFFLINE_IR_CATALOG.find(p => p.id === state.selectedCatalogId) || OFFLINE_IR_CATALOG[0];
+}
+
+function buildCatalogButton(preset, key) {
+  const rawUs = encodeNecRaw(preset.address, key.command, preset.extended);
+  return {
+    id: uid(),
+    name: key.name,
+    freqHz: 38000,
+    rawUs,
+    protocol: preset.extended ? 'NECext' : 'NEC',
+    addressHex: hex4(preset.address),
+    commandHex: hex2(key.command)
+  };
+}
+
+function selectCatalogPreset(id) {
+  state.selectedCatalogId = id;
+  renderCatalogPanel();
+}
+
+function testCatalogKey(presetId, keyIdx) {
+  const preset = OFFLINE_IR_CATALOG.find(p => p.id === presetId);
+  const key = preset?.keys[keyIdx];
+  if (!preset || !key) return;
+  const raw = encodeNecRaw(preset.address, key.command, preset.extended);
+  const proto = preset.extended ? 'NECext' : 'NEC';
+  state.txLedLit = true;
+  clearTimeout(txLedTimer);
+  txLedTimer = setTimeout(() => { state.txLedLit = false; render(); }, 180);
+  state.statusBanner = `📡 码库试发「${preset.brand} · ${key.name}」(${proto} ${hex4(preset.address)} / ${hex2(key.command)})`;
+  addLog(`CATALOG TX [${preset.name} -> ${key.name}] ${proto} Addr=${hex4(preset.address)} Cmd=${hex2(key.command)} (${raw.length}段)`, 'log-tx');
+  render();
+}
+
+function exportCatalogFlipperIr(presetId) {
+  const preset = OFFLINE_IR_CATALOG.find(p => p.id === presetId) || getSelectedCatalog();
+  if (!preset) return '';
+  const buttons = preset.keys.map(k => buildCatalogButton(preset, k));
+  const text = buildFlipperIrText(buttons);
+  const filename = `${preset.id}.ir`;
+  downloadBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), filename);
+  addLog(`已导出离线码库 Flipper .ir：${filename} (${preset.brand} · ${buttons.length} 键 · ${preset.extended ? 'NECext' : 'NEC'} ${hex4(preset.address)})`, 'log-rx');
+  return text;
+}
+
+function importCatalogToPhone(presetId) {
+  const preset = OFFLINE_IR_CATALOG.find(p => p.id === presetId) || getSelectedCatalog();
+  if (!preset) return;
+  const newDev = {
+    id: uid(),
+    name: preset.name,
+    type: preset.type,
+    buttons: preset.keys.map(k => buildCatalogButton(preset, k))
+  };
+  state.devices.push(newDev);
+  saveDevices();
+  state.activeDeviceId = newDev.id;
+  state.isRecordMode = false;
+  state.statusBanner = `✅ 已从离线码库建机「${newDev.name}」(${newDev.buttons.length} 键已就绪)`;
+  addLog(`已从离线码库建机到左侧手机：${newDev.name} (${newDev.buttons.length} 键)`, 'log-rx');
+  render();
+}
+
+function renderCatalogPanel() {
+  const root = document.getElementById('catalogPanelRoot');
+  if (!root) return;
+  const preset = getSelectedCatalog();
+  const proto = preset.extended ? 'NECext' : 'NEC';
+  const addrHex = hex4(preset.address);
+  const meta = getTypeMeta(preset.type);
+
+  root.innerHTML = `
+    <h2>
+      <span>📚 离线品牌码库 &amp; Flipper .ir 导出</span>
+      <span class="badge">同步 Android App 内置 6 品牌</span>
+    </h2>
+    <p class="hint">
+      与手机端 <b>OfflineIrCatalog.kt</b> 1:1 同步 6 套公开标准 NEC / NECext 码库。点击品牌查看全部按键清单，支持一键导出兼容 <b>FlipperIrParser</b> 的标准 <code>.ir</code> 文件，或直接建机导入左侧仿真手机测试与编排场景宏。
+    </p>
+    <div class="catalog-grid">
+      ${OFFLINE_IR_CATALOG.map(p => {
+        const pMeta = getTypeMeta(p.type);
+        const pProto = p.extended ? 'NECext' : 'NEC';
+        return `
+          <button class="catalog-item ${p.id === preset.id ? 'active' : ''}" data-preset-id="${esc(p.id)}" onclick="selectCatalogPreset(this.dataset.presetId)">
+            <div class="catalog-item-title">
+              <span>${pMeta.badge}</span>
+              <span>${esc(p.brand)}</span>
+              <span class="proto-pill" style="margin-left:auto;">${pProto}</span>
+            </div>
+            <div style="font-size:12px;color:#cbd5e1;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)}</div>
+            <div class="catalog-item-meta">
+              <span>Addr ${hex4(p.address)}</span>
+              <span>${p.keys.length} 键</span>
+            </div>
+          </button>
+        `;
+      }).join('')}
+    </div>
+
+    <div style="background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>${meta.badge} ${esc(preset.name)}</span>
+            <span class="proto-pill">${proto} · ${addrHex}</span>
+            <span class="badge">${preset.keys.length} 个按键</span>
+          </div>
+          <p class="hint" style="margin:6px 0 0;">${esc(preset.description)}</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btnExportCatalogIr" class="btn btn-primary" data-preset-id="${esc(preset.id)}" onclick="exportCatalogFlipperIr(this.dataset.presetId)">⬇ 导出 Flipper .ir 文件</button>
+          <button id="btnImportCatalogPhone" class="btn btn-teal" data-preset-id="${esc(preset.id)}" onclick="importCatalogToPhone(this.dataset.presetId)">＋ 导入到左侧仿真手机</button>
+        </div>
+      </div>
+
+      <div class="catalog-keys-grid">
+        ${preset.keys.map((k, idx) => `
+          <button class="catalog-key-chip ${k.isQuickTest ? 'quick' : ''}" data-preset-id="${esc(preset.id)}" onclick="testCatalogKey(this.dataset.presetId, ${idx})" title="点击模拟试发该键红外波形">
+            <div class="catalog-key-top">
+              <span>${iconForButton(k.name)} ${esc(k.name)}</span>
+              ${k.isQuickTest ? '<span style="font-size:10px;color:#fbbf24;">试码</span>' : ''}
+            </div>
+            <div class="catalog-key-hex">Cmd ${hex2(k.command)} · 38kHz</div>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+// ================= 10. 右侧标签页：跨设备场景宏编排器 =================
+function getSelectedMacro() {
+  if (!state.macros.length) return null;
+  return state.macros.find(m => m.id === state.selectedMacroId) || state.macros[0];
+}
+
+function selectMacro(id) {
+  stopMacroSimulation(true);
+  state.selectedMacroId = id;
+  renderMacroPanel();
+}
+
+function createNewMacro() {
+  stopMacroSimulation(true);
+  const newMacro = {
+    id: uid(),
+    name: `新场景宏 ${state.macros.length + 1}`,
+    iconBadge: '⚡',
+    steps: []
+  };
+  state.macros.push(newMacro);
+  state.selectedMacroId = newMacro.id;
+  saveMacros();
+  addLog(`已新建场景宏：${newMacro.name}`, 'log-sys');
+  renderMacroPanel();
+}
+
+function deleteSelectedMacro() {
+  const m = getSelectedMacro();
+  if (!m) return;
+  stopMacroSimulation(true);
+  state.macros = state.macros.filter(x => x.id !== m.id);
+  state.selectedMacroId = state.macros[0]?.id || null;
+  saveMacros();
+  addLog(`已删除场景宏：${m.name}`, 'log-warn');
+  renderMacroPanel();
+}
+
+function updateMacroName(val) {
+  const m = getSelectedMacro();
+  if (!m) return;
+  m.name = val;
+  saveMacros();
+  document.querySelectorAll('.macro-pill').forEach(el => {
+    if (el.dataset.macroId === m.id) {
+      const nameSpan = el.querySelector('.macro-pill-name');
+      if (nameSpan) nameSpan.textContent = val.trim() || '未命名宏';
+    }
+  });
+}
+
+function setMacroBadge(badge) {
+  const m = getSelectedMacro();
+  if (!m) return;
+  m.iconBadge = badge;
+  saveMacros();
+  renderMacroPanel();
+}
+
+function onMacroDraftDeviceChange(devId) {
+  state.macroDraftDeviceId = devId;
+  const dev = state.devices.find(d => d.id === devId);
+  state.macroDraftButtonId = dev?.buttons[0]?.id || '';
+  renderMacroPanel();
+}
+
+function onMacroDraftButtonChange(btnId) {
+  state.macroDraftButtonId = btnId;
+}
+
+function setMacroDraftDelay(ms) {
+  state.macroDraftDelayMs = clampDelayMs(ms);
+  renderMacroPanel();
+}
+
+function onMacroCustomDelayInput(val) {
+  state.macroDraftDelayMs = clampDelayMs(val);
+}
+
+function addStepToSelectedMacro() {
+  const m = getSelectedMacro();
+  if (!m) return;
+  if (state.macroRunner.running && state.macroRunner.macroId === m.id) return;
+  const dev = state.devices.find(d => d.id === state.macroDraftDeviceId) || state.devices[0];
+  if (!dev) {
+    addLog('当前没有可用设备，请先在左侧添加设备或从离线码库导入', 'log-warn');
+    return;
+  }
+  const btn = dev.buttons.find(b => b.id === state.macroDraftButtonId) || dev.buttons[0];
+  if (!btn) {
+    addLog(`设备「${dev.name}」下没有按键`, 'log-warn');
+    return;
+  }
+  const step = {
+    id: uid(),
+    deviceId: dev.id,
+    buttonId: btn.id,
+    delayAfterMs: clampDelayMs(state.macroDraftDelayMs),
+    deviceName: dev.name,
+    buttonName: btn.name
+  };
+  m.steps.push(step);
+  saveMacros();
+  addLog(`场景宏「${m.name}」新增步骤：${dev.name} -> ${btn.name}（等待 ${formatDelayLabel(step.delayAfterMs)}）`, 'log-sys');
+  renderMacroPanel();
+}
+
+function moveMacroStep(idx, delta) {
+  const m = getSelectedMacro();
+  if (!m || (state.macroRunner.running && state.macroRunner.macroId === m.id)) return;
+  const target = idx + delta;
+  if (target < 0 || target >= m.steps.length) return;
+  const tmp = m.steps[idx];
+  m.steps[idx] = m.steps[target];
+  m.steps[target] = tmp;
+  saveMacros();
+  renderMacroPanel();
+}
+
+function removeMacroStep(idx) {
+  const m = getSelectedMacro();
+  if (!m || (state.macroRunner.running && state.macroRunner.macroId === m.id)) return;
+  m.steps.splice(idx, 1);
+  saveMacros();
+  renderMacroPanel();
+}
+
+function updateMacroStepDelay(idx, val) {
+  const m = getSelectedMacro();
+  if (!m || !m.steps[idx] || (state.macroRunner.running && state.macroRunner.macroId === m.id)) return;
+  m.steps[idx].delayAfterMs = clampDelayMs(val);
+  saveMacros();
+}
+
+function sleepMs(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function stopMacroSimulation(silent = false) {
+  if (!state.macroRunner.running) return;
+  state.macroRunner.token += 1;
+  state.macroRunner.running = false;
+  state.macroRunner.currentIndex = -1;
+  state.macroRunner.phase = '';
+  if (!silent) {
+    state.statusBanner = '⏹ 场景宏演练已手动停止';
+    addLog('⏹ 场景宏模拟演练已停止', 'log-warn');
+    render();
+  }
+}
+
+async function startMacroSimulation() {
+  const m = getSelectedMacro();
+  if (!m || m.steps.length === 0) {
+    addLog('场景宏没有步骤，无法演练', 'log-warn');
+    return;
+  }
+  stopMacroSimulation(true);
+  const stepsSnapshot = m.steps.map(s => ({ ...s }));
+  const macroName = m.name;
+  const macroBadge = m.iconBadge || '⚡';
+  const totalSteps = stepsSnapshot.length;
+  const token = state.macroRunner.token + 1;
+  state.macroRunner = {
+    running: true,
+    macroId: m.id,
+    currentIndex: 0,
+    totalSteps,
+    phase: '准备开始...',
+    token
+  };
+  addLog(`▶ 开始演练场景宏「${macroBadge} ${macroName}」共 ${totalSteps} 步`, 'log-rx');
+  render();
+
+  for (let i = 0; i < totalSteps; i++) {
+    if (state.macroRunner.token !== token) return;
+    const step = stepsSnapshot[i];
+    const dev = state.devices.find(d => d.id === step.deviceId);
+    const btn = dev?.buttons.find(b => b.id === step.buttonId);
+    const dName = dev ? dev.name : (step.deviceName || '已删设备');
+    const bName = btn ? btn.name : (step.buttonName || '已删按键');
+    const recorded = Boolean(btn && btn.rawUs && btn.rawUs.length > 0);
+
+    state.macroRunner.currentIndex = i;
+    state.macroRunner.phase = recorded
+      ? `正在发射第 ${i + 1}/${totalSteps} 步：${dName} → ${bName}`
+      : `跳过未录码步骤 ${i + 1}/${totalSteps}：${dName} → ${bName}`;
+    state.statusBanner = `⚡ 场景宏「${macroName}」(${i + 1}/${totalSteps})：${dName} → ${bName}`;
+
+    if (recorded) {
+      state.txLedLit = true;
+      clearTimeout(txLedTimer);
+      txLedTimer = setTimeout(() => { state.txLedLit = false; render(); }, 180);
+      addLog(`MACRO TX [${i + 1}/${totalSteps}] ${dName} -> ${bName} (${btn.protocol || 'Raw'} ${btn.commandHex || ''})`, 'log-tx');
+    } else {
+      addLog(`MACRO SKIP [${i + 1}/${totalSteps}] ${dName} -> ${bName}（未录码或已删除）`, 'log-warn');
+    }
+    render();
+
+    if (i < totalSteps - 1 && step.delayAfterMs > 0) {
+      const waitMs = clampDelayMs(step.delayAfterMs);
+      state.macroRunner.phase = `第 ${i + 1}/${totalSteps} 步完成，等待 ${formatDelayLabel(waitMs)} 后执行下一步...`;
+      renderMacroPanel();
+      await sleepMs(waitMs);
+      if (state.macroRunner.token !== token) return;
+    } else {
+      await sleepMs(180);
+      if (state.macroRunner.token !== token) return;
+    }
+  }
+
+  state.macroRunner.running = false;
+  state.macroRunner.currentIndex = -1;
+  state.macroRunner.phase = '演练完成';
+  state.statusBanner = `✅ 场景宏「${macroName}」${totalSteps} 步演练完成`;
+  addLog(`✅ 场景宏「${macroName}」演练完成`, 'log-rx');
+  render();
+}
+
+function toggleBackupPreview() {
+  state.showBackupPreview = !state.showBackupPreview;
+  renderMacroPanel();
+}
+
+function renderMacroPanel() {
+  const root = document.getElementById('macroPanelRoot');
+  if (!root) return;
+
+  // 确保草稿设备和按键有效
+  if (!state.devices.some(d => d.id === state.macroDraftDeviceId)) {
+    state.macroDraftDeviceId = state.devices[0]?.id || '';
+  }
+  const draftDev = state.devices.find(d => d.id === state.macroDraftDeviceId) || null;
+  if (draftDev && !draftDev.buttons.some(b => b.id === state.macroDraftButtonId)) {
+    state.macroDraftButtonId = draftDev.buttons[0]?.id || '';
+  }
+
+  const m = getSelectedMacro();
+  const runner = state.macroRunner;
+  const isRunningThis = runner.running && m && runner.macroId === m.id;
+  const progressPct = isRunningThis && runner.totalSteps > 0
+    ? Math.round(((runner.currentIndex + 1) / runner.totalSteps) * 100)
+    : 0;
+
+  let editorHtml = '';
+  if (!m) {
+    editorHtml = `
+      <div style="text-align:center;padding:32px 12px;color:#94a3b8;background:#0f172a;border-radius:12px;border:1px dashed #334155;">
+        <div style="font-size:32px;margin-bottom:8px;">⚡</div>
+        <div style="font-weight:700;color:#e2e8f0;margin-bottom:6px;">还没有场景宏</div>
+        <div style="font-size:12px;margin-bottom:12px;">点击上方「＋ 新建场景宏」编排跨设备连发流程，支持一键导出整机备份 JSON 导入手机 App。</div>
+      </div>
+    `;
+  } else {
+    editorHtml = `
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="macroNameInput">场景宏名称</label>
+          <input id="macroNameInput" class="dark-input" value="${esc(m.name)}" oninput="updateMacroName(this.value)" placeholder="如：一键观影 / 睡前全关" />
+        </div>
+        <div>
+          <label class="field-label">图标徽章</label>
+          <div class="badge-picker">
+            ${MACRO_BADGES.map(b => `
+              <button type="button" class="badge-opt ${m.iconBadge === b ? 'active' : ''}" onclick="setMacroBadge('${b}')">${b}</button>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div class="step-adder">
+        <div style="font-size:12px;font-weight:700;color:#cbd5e1;">＋ 添加执行步骤</div>
+        <div class="step-adder-row">
+          <div>
+            <label class="field-label" for="macroStepDevice">选择设备（同步左侧设备库）</label>
+            <select id="macroStepDevice" class="dark-select" onchange="onMacroDraftDeviceChange(this.value)">
+              ${state.devices.length === 0
+                ? '<option value="">暂无设备（可从离线码库导入）</option>'
+                : state.devices.map(d => `<option value="${esc(d.id)}" ${d.id === state.macroDraftDeviceId ? 'selected' : ''}>${getTypeMeta(d.type).badge} ${esc(d.name)}</option>`).join('')
+              }
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="macroStepButton">选择按键</label>
+            <select id="macroStepButton" class="dark-select" onchange="onMacroDraftButtonChange(this.value)">
+              ${!draftDev || !draftDev.buttons.length
+                ? '<option value="">无可用按键</option>'
+                : draftDev.buttons.map(b => {
+                    const rec = b.rawUs && b.rawUs.length > 0;
+                    return `<option value="${esc(b.id)}" ${b.id === state.macroDraftButtonId ? 'selected' : ''}>${esc(b.name)} ${rec ? '✓已录' : '○未录'}</option>`;
+                  }).join('')
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="delay-presets">
+          <span style="font-size:11px;color:#94a3b8;font-weight:600;">步间等待：</span>
+          ${MACRO_DELAY_PRESETS.map(ms => `
+            <button type="button" class="delay-chip ${state.macroDraftDelayMs === ms ? 'active' : ''}" onclick="setMacroDraftDelay(${ms})" ${isRunningThis ? 'disabled' : ''}>${formatDelayLabel(ms)}</button>
+          `).join('')}
+          <input id="macroCustomDelay" type="number" min="0" max="10000" step="100" value="${state.macroDraftDelayMs}" oninput="onMacroCustomDelayInput(this.value)" class="dark-input" style="width:92px;padding:5px 8px;font-size:12px;" title="自定义步间等待（0–10000ms）" ${isRunningThis ? 'disabled' : ''} />
+          <span style="font-size:11px;color:#94a3b8;">ms</span>
+          <button id="btnAddMacroStep" type="button" class="btn btn-primary" style="margin-left:auto;padding:7px 12px;font-size:12px;${isRunningThis ? 'opacity:0.5;cursor:not-allowed;' : ''}" onclick="addStepToSelectedMacro()" ${isRunningThis ? 'disabled' : ''}>＋ 添加步骤</button>
+        </div>
+      </div>
+
+      ${isRunningThis ? `
+        <div class="macro-progress-wrap">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+            <span style="color:#93c5fd;font-weight:700;">${esc(runner.phase)}</span>
+            <span style="color:#4ade80;font-weight:700;">${progressPct}%</span>
+          </div>
+          <div class="macro-progress-bar">
+            <div class="macro-progress-fill" style="width:${progressPct}%"></div>
+          </div>
+        </div>
+      ` : ''}
+
+      <div class="macro-steps-list">
+        ${m.steps.length === 0 ? `
+          <div style="font-size:12px;color:#64748b;text-align:center;padding:16px;background:#0f172a;border-radius:10px;border:1px dashed #334155;">
+            当前场景宏还没有步骤，请在上方选择设备与按键后点击「＋ 添加步骤」。
+          </div>
+        ` : m.steps.map((s, idx) => {
+          const dev = state.devices.find(d => d.id === s.deviceId);
+          const btn = dev?.buttons.find(b => b.id === s.buttonId);
+          const recorded = Boolean(btn && btn.rawUs && btn.rawUs.length > 0);
+          const missing = !dev || !btn;
+          const activeStep = isRunningThis && runner.currentIndex === idx;
+          return `
+            <div class="macro-step-row ${activeStep ? 'running' : ''} ${missing ? 'missing' : ''}">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+                <span class="step-idx">${idx + 1}</span>
+                <div style="min-width:0;">
+                  <div style="font-size:13px;font-weight:700;color:#f8fafc;">
+                    ${esc(dev ? dev.name : (s.deviceName || '已删设备'))} → ${esc(btn ? btn.name : (s.buttonName || '已删按键'))}
+                  </div>
+                  <div style="font-size:11px;color:${missing ? '#f87171' : (recorded ? '#4ade80' : '#fbbf24')};">
+                    ${missing ? '⚠ 设备或按键已删除' : (recorded ? `✓ 已录码 (${esc(btn.protocol || 'Raw')})` : '⚠ 按键尚未录码（演练时跳过）')}
+                    · 步后等待 <input type="number" class="step-delay-input" min="0" max="10000" step="100" value="${clampDelayMs(s.delayAfterMs)}" onchange="updateMacroStepDelay(${idx}, this.value)" ${isRunningThis ? 'disabled' : ''} style="width:66px;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:1px 5px;font-size:11px;" /> ms
+                  </div>
+                </div>
+              </div>
+              <div class="step-ops">
+                <button class="step-op-btn" onclick="moveMacroStep(${idx}, -1)" ${idx === 0 || isRunningThis ? 'disabled' : ''} title="上移">↑</button>
+                <button class="step-op-btn" onclick="moveMacroStep(${idx}, 1)" ${idx === m.steps.length - 1 || isRunningThis ? 'disabled' : ''} title="下移">↓</button>
+                <button class="step-op-btn" style="color:#fca5a5;border-color:#7f1d1d;" onclick="removeMacroStep(${idx})" ${isRunningThis ? 'disabled' : ''} title="删除">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:6px;border-top:1px solid #1e293b;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${isRunningThis
+            ? `<button id="btnStopMacro" class="btn btn-danger" onclick="stopMacroSimulation()">⏹ 停止演练</button>`
+            : `<button id="btnRunMacro" class="btn btn-teal" onclick="startMacroSimulation()" ${m.steps.length === 0 ? 'disabled style="opacity:0.5;cursor:not-allowed;"' : ''}>▶ 模拟演练</button>`
+          }
+          <button id="btnExportFullBackup" class="btn btn-primary" onclick="exportFullBackupJson()">⬇ 导出整机备份 JSON</button>
+          <button class="btn btn-ghost" style="background:#1e293b;color:#cbd5e1;" onclick="toggleBackupPreview()">${state.showBackupPreview ? '隐藏 JSON 预览' : '预览备份契约'}</button>
+        </div>
+        <button class="btn btn-ghost" style="background:#3f1d24;color:#fca5a5;" onclick="deleteSelectedMacro()" ${isRunningThis ? 'disabled' : ''}>删除此宏</button>
+      </div>
+      ${state.showBackupPreview ? `<div class="json-preview">${esc(JSON.stringify(buildFullBackupPayload(), null, 2))}</div>` : ''}
+    `;
+  }
+
+  root.innerHTML = `
+    <h2>
+      <span>⚡ 跨设备场景宏编排器</span>
+      <span class="badge">兼容 FullBackupManager schemaVersion: 1</span>
+    </h2>
+    <p class="hint">
+      可视化编排跨设备多步连发宏（6 种图标徽章、0–10000ms 步间等待、上移/下移/删除与实时进度条演练）。导出的整机备份 JSON 可直接通过小米 15 App 首页「💾 整机备份 / 还原」无损合并导入！
+    </p>
+    <div class="macro-list-row">
+      ${state.macros.map(x => `
+        <button class="macro-pill ${m && x.id === m.id ? 'active' : ''}" data-macro-id="${esc(x.id)}" onclick="selectMacro(this.dataset.macroId)">
+          <span>${esc(x.iconBadge || '⚡')}</span>
+          <span class="macro-pill-name">${esc(x.name || '未命名宏')}</span>
+          <span style="font-size:10px;opacity:0.75;">(${x.steps.length}步)</span>
+        </button>
+      `).join('')}
+      <button id="btnNewMacro" class="macro-pill" style="border-style:dashed;color:#93c5fd;" onclick="createNewMacro()">＋ 新建场景宏</button>
+    </div>
+    ${editorHtml}
+  `;
+}
+
 // 初始化
-addLog('电脑端仿真调试台已启动 · 支持零硬件虚拟信号与 Chrome Web Serial 直连 ESP32-C3', 'log-sys');
+addLog('电脑端仿真调试台已启动 · 支持零硬件虚拟信号、Web Serial、离线品牌码库 .ir 导出与跨设备场景宏编排', 'log-sys');
 render();
 </script>
 </body>

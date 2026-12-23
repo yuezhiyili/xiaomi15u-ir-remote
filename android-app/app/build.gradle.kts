@@ -13,8 +13,8 @@ android {
         applicationId = "com.xiaomi15u.irremote"
         minSdk = 29
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.3.1"
     }
 
     buildFeatures {
@@ -42,4 +42,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // USB-C OTG 串口驱动（原生支持 ESP32-C3 USB-CDC）
     implementation("com.github.mik3y:usb-serial-for-android:3.8.0")
+    // 纯离线端侧中英文 OCR（ML Kit Bundled，无需 Google Play Services）
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 }

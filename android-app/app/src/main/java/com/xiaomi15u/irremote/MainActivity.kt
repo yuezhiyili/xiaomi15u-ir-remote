@@ -6,7 +6,7 @@ import android.content.Intent
 import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Bundle
@@ -14,8 +14,10 @@ import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import java.io.ByteArrayOutputStream
+import java.io.File
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,6 +26,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,8 +51,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -268,25 +274,22 @@ class MainActivity : ComponentActivity() {
         } ?: throw IllegalStateException("无法写入目标文件")
     }
 
-    // 两段流式降采样解码，防止小米 15 高像素相册原图 OOM（须在 IO 线程调用）
+    // Android 29+ ImageDecoder 原生解码：自动应用 EXIF 旋转并按最长边 <= 1600px 等比降采样防 OOM（须在 IO 线程调用）
     private fun decodeUriBitmap(uri: Uri): Result<Bitmap> = runCatching {
-        val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        contentResolver.openInputStream(uri)?.use { input ->
-            BitmapFactory.decodeStream(input, null, boundsOpts)
-        } ?: throw IllegalStateException("无法打开图片流")
-
-        val maxEdge = maxOf(boundsOpts.outWidth, boundsOpts.outHeight)
-        var sampleSize = 1
-        if (maxEdge > 1280) {
-            while ((maxEdge / (sampleSize * 2)) >= 1280) {
-                sampleSize *= 2
+        val source = ImageDecoder.createSource(contentResolver, uri)
+        ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val w = info.size.width
+            val h = info.size.height
+            val longest = maxOf(w, h)
+            if (longest > 1600) {
+                val ratio = 1600f / longest.toFloat()
+                decoder.setTargetSize(
+                    (w * ratio).toInt().coerceAtLeast(1),
+                    (h * ratio).toInt().coerceAtLeast(1)
+                )
             }
         }
-        val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-        contentResolver.openInputStream(uri)?.use { input ->
-            BitmapFactory.decodeStream(input, null, decodeOpts)
-                ?: throw IllegalArgumentException("无法解析所选图片")
-        } ?: throw IllegalStateException("无法打开图片流")
     }
 
     private fun getUriDisplayName(uri: Uri): String {
@@ -2958,13 +2961,17 @@ private fun PhotoRecognizeDialog(
     onDismiss: () -> Unit,
     onCreateDevice: (String, DeviceType, List<String>) -> Unit
 ) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var isRecognizing by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var plan by remember { mutableStateOf<RecognizedRemotePlan?>(null) }
+    var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var pendingCameraFile by remember { mutableStateOf<File?>(null) }
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
 
     var editableName by remember { mutableStateOf("") }
-    var editableType by remember { mutableStateOf(DeviceType.TV) }
+    var editableType by remember { mutableStateOf(DeviceType.CUSTOM) }
     var selectedButtons by remember { mutableStateOf<List<String>>(emptyList()) }
     var extraBtnInput by remember { mutableStateOf("") }
 
@@ -2972,53 +2979,76 @@ private fun PhotoRecognizeDialog(
     var apiUrl by remember { mutableStateOf(initialConfig.apiBaseUrl) }
     var apiKey by remember { mutableStateOf(initialConfig.apiKey) }
     var apiModel by remember { mutableStateOf(initialConfig.model) }
+    var preserveOriginalText by remember { mutableStateOf(initialConfig.preserveOriginalText) }
     var apiSavedHint by remember { mutableStateOf<String?>(null) }
 
-    fun runRecognition(bmp: Bitmap) {
-        onSaveConfig(VisionApiConfig(apiUrl, apiKey, apiModel))
+    val quickIconButtons = remember {
+        listOf("电源", "静音", "音量+", "音量-", "上一曲", "播放/暂停", "下一曲", "信号源", "返回", "主页")
+    }
+
+    fun currentConfig() = VisionApiConfig(apiUrl, apiKey, apiModel, preserveOriginalText)
+
+    fun createPreviewThumbnail(src: Bitmap, maxEdge: Int = 640): Bitmap {
+        val longest = maxOf(src.width, src.height)
+        return if (longest <= maxEdge) {
+            src
+        } else {
+            val ratio = maxEdge.toFloat() / longest.toFloat()
+            Bitmap.createScaledBitmap(
+                src,
+                (src.width * ratio).toInt().coerceAtLeast(1),
+                (src.height * ratio).toInt().coerceAtLeast(1),
+                true
+            )
+        }
+    }
+
+    fun recognizeFromUri(uri: Uri, cleanupFile: File? = null) {
+        onSaveConfig(currentConfig())
+        plan = null
         isRecognizing = true
         errorMsg = null
         scope.launch {
             try {
-                runCatching { onRecognizePhoto(bmp) }
-                    .onSuccess { res ->
-                        plan = res
-                        editableName = res.deviceName
-                        editableType = res.deviceType
-                        selectedButtons = res.buttonNames
-                    }
-                    .onFailure { err ->
-                        errorMsg = "识别失败：${err.message}"
-                    }
+                val decoded = withContext(Dispatchers.IO) { onDecodeUriBitmap(uri) }
+                val bmp = decoded.getOrThrow()
+                val thumb = withContext(Dispatchers.IO) { createPreviewThumbnail(bmp) }
+                previewBitmap = thumb
+                val res = onRecognizePhoto(bmp)
+                plan = res
+                editableName = res.deviceName
+                editableType = res.deviceType
+                selectedButtons = res.buttonNames
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                errorMsg = "识别失败：${e.message}"
             } finally {
-                if (!bmp.isRecycled) bmp.recycle()
+                cleanupFile?.delete()
                 isRecognizing = false
             }
         }
     }
 
     val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicturePreview()
-    ) { bmp ->
-        if (bmp != null) runRecognition(bmp)
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        val file = pendingCameraFile
+        val uri = pendingCameraUri
+        pendingCameraFile = null
+        pendingCameraUri = null
+        if (!success || uri == null) {
+            file?.delete()
+            return@rememberLauncherForActivityResult
+        }
+        recognizeFromUri(uri, cleanupFile = file)
     }
 
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        onSaveConfig(VisionApiConfig(apiUrl, apiKey, apiModel))
-        isRecognizing = true
-        errorMsg = null
-        scope.launch {
-            val decoded = withContext(Dispatchers.IO) { onDecodeUriBitmap(uri) }
-            decoded
-                .onSuccess { bmp -> runRecognition(bmp) }
-                .onFailure { err ->
-                    errorMsg = "读取图片失败：${err.message}"
-                    isRecognizing = false
-                }
-        }
+        recognizeFromUri(uri)
     }
 
     AlertDialog(
@@ -3028,7 +3058,7 @@ private fun PhotoRecognizeDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(max = 460.dp)
+                    .heightIn(max = 500.dp)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -3037,7 +3067,23 @@ private fun PhotoRecognizeDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Button(
-                        onClick = { cameraLauncher.launch(null) },
+                        onClick = {
+                            runCatching {
+                                val dir = File(context.cacheDir, "camera").apply { mkdirs() }
+                                val file = File.createTempFile("remote_", ".jpg", dir)
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    file
+                                )
+                                pendingCameraFile?.delete()
+                                pendingCameraFile = file
+                                pendingCameraUri = uri
+                                cameraLauncher.launch(uri)
+                            }.onFailure { err ->
+                                errorMsg = "无法启动相机：${err.message}"
+                            }
+                        },
                         enabled = !isRecognizing,
                         modifier = Modifier.weight(1f)
                     ) { Text("📸 拍照") }
@@ -3049,7 +3095,7 @@ private fun PhotoRecognizeDialog(
                 }
 
                 Text(
-                    text = if (showApiSettings) "收起 AI 视觉 API 设置 ▴" else "⚙️ 配置 AI 视觉 API（可选 · 精准识纯图标）▾",
+                    text = if (showApiSettings) "收起 AI 视觉 API 设置 ▴" else "⚙️ 配置 AI 视觉 API（可选 · 默认纯离线中英文 OCR）▾",
                     fontSize = 12.sp,
                     color = Color(0xFF1D4ED8),
                     modifier = Modifier.clickable { showApiSettings = !showApiSettings }
@@ -3083,7 +3129,7 @@ private fun PhotoRecognizeDialog(
                             OutlinedTextField(
                                 value = apiKey,
                                 onValueChange = { apiKey = it; apiSavedHint = null },
-                                label = { Text("API Key（留空则走纯本地离线识别）", fontSize = 11.sp) },
+                                label = { Text("API Key（留空则走端侧离线 OCR）", fontSize = 11.sp) },
                                 visualTransformation = PasswordVisualTransformation(),
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth()
@@ -3093,10 +3139,29 @@ private fun PhotoRecognizeDialog(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
+                                Text(
+                                    text = "1:1 保留原印字（不自动翻译）",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF1E293B),
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Switch(
+                                    checked = preserveOriginalText,
+                                    onCheckedChange = {
+                                        preserveOriginalText = it
+                                        apiSavedHint = null
+                                    }
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(apiSavedHint ?: "", fontSize = 11.sp, color = Color(0xFF0F766E))
                                 Button(
                                     onClick = {
-                                        onSaveConfig(VisionApiConfig(apiUrl, apiKey, apiModel))
+                                        onSaveConfig(currentConfig())
                                         apiSavedHint = "已保存"
                                     },
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
@@ -3107,6 +3172,26 @@ private fun PhotoRecognizeDialog(
                     }
                 }
 
+                previewBitmap?.let { thumb ->
+                    val imageBitmap = remember(thumb) { thumb.asImageBitmap() }
+                    Surface(
+                        color = Color(0xFF0F172A),
+                        shape = RoundedCornerShape(10.dp),
+                        border = BorderStroke(1.dp, Color(0xFFCBD5E1)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Image(
+                            bitmap = imageBitmap,
+                            contentDescription = "已拍摄遥控器对照图",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(160.dp)
+                                .padding(4.dp)
+                        )
+                    }
+                }
+
                 if (isRecognizing) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -3114,7 +3199,7 @@ private fun PhotoRecognizeDialog(
                         modifier = Modifier.padding(vertical = 8.dp)
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        Text("正在分析遥控器照片并提取键位...", fontSize = 13.sp)
+                        Text("正在识别遥控器实体印字与键位...", fontSize = 13.sp)
                     }
                 }
 
@@ -3146,33 +3231,86 @@ private fun PhotoRecognizeDialog(
 
                     Text("识别出的按键（点按移除，共 ${selectedButtons.size} 键）：", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
 
-                    // 紧凑每行 3 列展示已识别按键，点按即可移除不需要的键
+                    if (selectedButtons.isEmpty()) {
+                        Text(
+                            text = "暂未提取到印字按键，可点击下方「快捷补纯图标键」或手动补加。",
+                            fontSize = 11.sp,
+                            color = Color(0xFF64748B)
+                        )
+                    } else {
+                        // 紧凑每行 3 列展示已识别按键，点按即可移除不需要的键
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            selectedButtons.chunked(3).forEach { row ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    row.forEach { name ->
+                                        Surface(
+                                            color = Color(0xFFDBEAFE),
+                                            shape = RoundedCornerShape(8.dp),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .clickable { selectedButtons = selectedButtons.filterNot { it == name } }
+                                        ) {
+                                            Text(
+                                                text = "$name ×",
+                                                fontSize = 11.sp,
+                                                color = Color(0xFF1E3A8A),
+                                                textAlign = TextAlign.Center,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                            )
+                                        }
+                                    }
+                                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                }
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = "快捷补纯图标键（一键追加无字图标键）：",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFF334155)
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        selectedButtons.chunked(3).forEach { row ->
+                        quickIconButtons.chunked(4).forEach { row ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                row.forEach { name ->
+                                row.forEach { iconName ->
+                                    val exists = iconName in selectedButtons
                                     Surface(
-                                        color = Color(0xFFDBEAFE),
+                                        color = if (exists) Color(0xFFE2E8F0) else Color(0xFFF0FDF4),
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (exists) Color(0xFFCBD5E1) else Color(0xFF86EFAC)
+                                        ),
                                         shape = RoundedCornerShape(8.dp),
                                         modifier = Modifier
                                             .weight(1f)
-                                            .clickable { selectedButtons = selectedButtons.filterNot { it == name } }
+                                            .clickable(enabled = !exists) {
+                                                if (iconName !in selectedButtons) {
+                                                    selectedButtons = selectedButtons + iconName
+                                                }
+                                            }
                                     ) {
                                         Text(
-                                            text = "$name ×",
-                                            fontSize = 11.sp,
-                                            color = Color(0xFF1E3A8A),
+                                            text = if (exists) iconName else "+ $iconName",
+                                            fontSize = 10.sp,
+                                            color = if (exists) Color(0xFF94A3B8) else Color(0xFF166534),
                                             textAlign = TextAlign.Center,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 5.dp)
                                         )
                                     }
                                 }
-                                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
                     }
