@@ -1,9 +1,9 @@
 package com.xiaomi15u.irremote
 
 import android.content.Context
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.UUID
 
 enum class DeviceType(val label: String, val badge: String, val presetButtons: List<String>) {
@@ -69,13 +69,15 @@ data class IrDevice(
 )
 
 /**
- * 按「设备 -> 按键」两级结构持久化到本地私有目录（原子落盘），
- * 自动兼容并无损迁移旧版平铺 ir_codes.json。
+ * 按「设备 -> 按键」两级结构持久化到本地私有目录（Files.move 原子落盘），
+ * 自动兼容并无损迁移旧版平铺 ir_codes.json，纯 Kotlin JSON 读写支持纯 JVM 单测。
  */
-class IrCodeRepository(context: Context) {
+class IrCodeRepository(private val filesDir: File) {
 
-    private val devicesFile = File(context.filesDir, "ir_devices_v2.json")
-    private val legacyFile = File(context.filesDir, "ir_codes.json")
+    constructor(context: Context) : this(context.filesDir)
+
+    private val devicesFile = File(filesDir, FILE_NAME)
+    private val legacyFile = File(filesDir, LEGACY_FILE_NAME)
 
     fun createDeviceFromTemplate(name: String, type: DeviceType): IrDevice {
         val buttons = type.presetButtons.map { label ->
@@ -99,8 +101,11 @@ class IrCodeRepository(context: Context) {
         }
         // 兼容迁移旧版平铺码库
         if (legacyFile.exists()) {
-            val legacyButtons = runCatching { parseButtonArray(JSONArray(legacyFile.readText(Charsets.UTF_8))) }
-                .getOrDefault(emptyList())
+            val legacyButtons = runCatching {
+                val root = MinimalJsonParser(legacyFile.readText(Charsets.UTF_8)).parseValue() as? List<*>
+                    ?: emptyList<Any?>()
+                parseButtonList(root)
+            }.getOrDefault(emptyList())
             if (legacyButtons.isNotEmpty()) {
                 val migrated = listOf(
                     IrDevice(
@@ -118,36 +123,13 @@ class IrCodeRepository(context: Context) {
     }
 
     fun saveDevices(devices: List<IrDevice>) {
-        val arr = JSONArray()
-        devices.forEach { dev ->
-            val btnsArr = JSONArray()
-            dev.buttons.forEach { btn ->
-                val rawArr = JSONArray()
-                btn.rawUs.forEach { rawArr.put(it) }
-                btnsArr.put(
-                    JSONObject()
-                        .put("id", btn.id)
-                        .put("name", btn.name)
-                        .put("freqHz", btn.freqHz)
-                        .put("rawUs", rawArr)
-                        .apply {
-                            if (!btn.protocol.isNullOrBlank()) put("protocol", btn.protocol)
-                            if (!btn.addressHex.isNullOrBlank()) put("addressHex", btn.addressHex)
-                            if (!btn.commandHex.isNullOrBlank()) put("commandHex", btn.commandHex)
-                        }
-                )
-            }
-            arr.put(
-                JSONObject()
-                    .put("id", dev.id)
-                    .put("name", dev.name)
-                    .put("type", dev.type.name)
-                    .put("buttons", btnsArr)
-            )
+        if (!filesDir.exists()) {
+            filesDir.mkdirs()
         }
-        val tmp = File(devicesFile.parentFile, "ir_devices_v2.json.part")
-        tmp.writeText(arr.toString(2), Charsets.UTF_8)
-        tmp.renameTo(devicesFile)
+        val json = serializeDevicesJson(devices)
+        val tmp = File(filesDir, "$FILE_NAME.part")
+        tmp.writeText(json, Charsets.UTF_8)
+        Files.move(tmp.toPath(), devicesFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }
 
     // 保留旧方法签名以兼容已有单测
@@ -176,33 +158,108 @@ class IrCodeRepository(context: Context) {
         }
     }
 
-    private fun parseDevicesJson(raw: String): List<IrDevice> {
-        val arr = JSONArray(raw)
-        return List(arr.length()) { i ->
-            val obj = arr.getJSONObject(i)
-            IrDevice(
-                id = obj.getString("id"),
-                name = obj.getString("name"),
-                type = DeviceType.fromName(obj.optString("type")),
-                buttons = parseButtonArray(obj.getJSONArray("buttons"))
-            )
-        }
-    }
+    companion object {
+        const val FILE_NAME: String = "ir_devices_v2.json"
+        const val LEGACY_FILE_NAME: String = "ir_codes.json"
 
-    private fun parseButtonArray(arr: JSONArray): List<SavedIrButton> {
-        return List(arr.length()) { i ->
-            val obj = arr.getJSONObject(i)
-            val rawArr = obj.optJSONArray("rawUs")
-            val raw = if (rawArr != null) IntArray(rawArr.length()) { rawArr.getInt(it) } else intArrayOf()
-            SavedIrButton(
-                id = obj.getString("id"),
-                name = obj.getString("name"),
-                freqHz = obj.optInt("freqHz", 38000),
-                rawUs = raw,
-                protocol = obj.optString("protocol").ifBlank { null },
-                addressHex = obj.optString("addressHex").ifBlank { null },
-                commandHex = obj.optString("commandHex").ifBlank { null }
-            )
+        internal fun serializeDevicesJson(devices: List<IrDevice>): String = buildString {
+            append("[\n")
+            devices.forEachIndexed { dIdx, dev ->
+                append("  {\n")
+                append("    \"id\": ").append(IrMacroRepository.jsonString(dev.id)).append(",\n")
+                append("    \"name\": ").append(IrMacroRepository.jsonString(dev.name)).append(",\n")
+                append("    \"type\": ").append(IrMacroRepository.jsonString(dev.type.name)).append(",\n")
+                append("    \"buttons\": [")
+                if (dev.buttons.isNotEmpty()) {
+                    append('\n')
+                    dev.buttons.forEachIndexed { bIdx, btn ->
+                        append("      {\n")
+                        append("        \"id\": ").append(IrMacroRepository.jsonString(btn.id)).append(",\n")
+                        append("        \"name\": ").append(IrMacroRepository.jsonString(btn.name)).append(",\n")
+                        append("        \"freqHz\": ").append(btn.freqHz).append(",\n")
+                        append("        \"rawUs\": [")
+                        btn.rawUs.forEachIndexed { rIdx, v ->
+                            if (rIdx > 0) append(',')
+                            append(v)
+                        }
+                        append("]")
+                        if (!btn.protocol.isNullOrBlank()) {
+                            append(",\n        \"protocol\": ").append(IrMacroRepository.jsonString(btn.protocol))
+                        }
+                        if (!btn.addressHex.isNullOrBlank()) {
+                            append(",\n        \"addressHex\": ").append(IrMacroRepository.jsonString(btn.addressHex))
+                        }
+                        if (!btn.commandHex.isNullOrBlank()) {
+                            append(",\n        \"commandHex\": ").append(IrMacroRepository.jsonString(btn.commandHex))
+                        }
+                        append("\n      }")
+                        if (bIdx < dev.buttons.lastIndex) append(',')
+                        append('\n')
+                    }
+                    append("    ")
+                }
+                append("]\n")
+                append("  }")
+                if (dIdx < devices.lastIndex) append(',')
+                append('\n')
+            }
+            append("]\n")
+        }
+
+        internal fun parseDevicesJson(raw: String): List<IrDevice> {
+            val root = MinimalJsonParser(raw).parseValue() as? List<*> ?: return emptyList()
+            return parseDeviceList(root)
+        }
+
+        internal fun parseDeviceList(rawList: List<*>): List<IrDevice> {
+            val result = ArrayList<IrDevice>(rawList.size)
+            for (item in rawList) {
+                val obj = item as? Map<*, *> ?: continue
+                val id = obj["id"] as? String ?: continue
+                val name = obj["name"] as? String ?: continue
+                val type = DeviceType.fromName(obj["type"] as? String)
+                val btnsRaw = obj["buttons"] as? List<*> ?: emptyList<Any?>()
+                result.add(
+                    IrDevice(
+                        id = id,
+                        name = name,
+                        type = type,
+                        buttons = parseButtonList(btnsRaw)
+                    )
+                )
+            }
+            return result
+        }
+
+        internal fun parseButtonList(rawList: List<*>): List<SavedIrButton> {
+            val result = ArrayList<SavedIrButton>(rawList.size)
+            for (item in rawList) {
+                val obj = item as? Map<*, *> ?: continue
+                val id = obj["id"] as? String ?: continue
+                val name = obj["name"] as? String ?: continue
+                val freqHz = (obj["freqHz"] as? Number)?.toInt() ?: 38000
+                val rawArr = obj["rawUs"] as? List<*>
+                val raw = if (rawArr != null) {
+                    IntArray(rawArr.size) { idx -> (rawArr[idx] as? Number)?.toInt() ?: 0 }
+                } else {
+                    intArrayOf()
+                }
+                val protocol = (obj["protocol"] as? String)?.ifBlank { null }
+                val addressHex = (obj["addressHex"] as? String)?.ifBlank { null }
+                val commandHex = (obj["commandHex"] as? String)?.ifBlank { null }
+                result.add(
+                    SavedIrButton(
+                        id = id,
+                        name = name,
+                        freqHz = freqHz,
+                        rawUs = raw,
+                        protocol = protocol,
+                        addressHex = addressHex,
+                        commandHex = commandHex
+                    )
+                )
+            }
+            return result
         }
     }
 }
